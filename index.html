@@ -82,19 +82,19 @@
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   .hidden { display: none !important; }
   /* === ЖИВЫЕ КАРТОЧКИ: ДЫХАНИЕ, РУКИ, МОРГАНИЕ И 3D === */
-.card {
+.card-item {
     perspective: 900px;
     transform-style: preserve-3d;
     transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
     position: relative;
     overflow: hidden;
 }
-.card:active {
+.card-item:active {
     transform: scale(0.95) !important;
 }
 
 /* Живое дыхание + движение рук/позы персонажа */
-.card img {
+.card-item img {
     transform-origin: 50% 85%;
     animation: charAliveMotion 4.4s ease-in-out infinite;
     animation-delay: var(--anim-delay, 0s);
@@ -149,7 +149,7 @@
     transition: opacity 0.2s;
     z-index: 4;
 }
-.card.tilting .card-holo {
+.card-item.tilting .card-holo {
     opacity: 1;
 }
 
@@ -632,6 +632,8 @@ renderMyCards();
 const targetChatId = user.id || (isOwner ? OWNER_ID : 0);
 if (targetChatId && BOT_TOKEN.includes(":")) {
 const luckyText = lucky ? "🔥 ДА ТЫ СЧАСТЛИВЧИК! Редкий эксклюзив! " : "🎉 Покупка подтверждена! ";
+closeModal();
+triggerEpicUnbox(c, rolledBg, serialNum, lucky ? "🔥 ДА ТЫ СЧАСТЛИВЧИК! ЭКСКЛЮЗИВ!" : "✨ НОВАЯ КАРТА ПОЛУЧЕНА!");
 const priceText = curr === 'stars' ? c.stars + " ⭐" : c.glad + " ⚡";
 const msgText = luckyText + "🃏 Карта: " + c.name + " (" + serialText(serialNum, c.supply) + ")\n🎨 Фон: " + rolledBg.n + " (шанс " + rolledBg.c + "%)\n💎 Списано: " + priceText;
 fetch("https://telegram.org" + "9133753078:AAHtvFqdX85FTGWa1Zp_RX9WWd4pnFhZ1Fg" + "/sendMessage", {
@@ -1168,5 +1170,6 @@ renderMyCards();
     <div style="font-size:11px;opacity:0.6;margin-top:10px;">Покрути карту пальцем в 3D</div>
     <button onclick="closeUnboxOverlay()" style="margin-top:16px;padding:12px 28px;border:none;border-radius:12px;background:#2ea6ff;color:#fff;font-weight:700;font-size:14px;">Забрать в архив</button>
 </div>
+
 </body>
 </html>
