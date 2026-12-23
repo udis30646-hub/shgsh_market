@@ -634,6 +634,7 @@ if (targetChatId && BOT_TOKEN.includes(":")) {
 const luckyText = lucky ? "🔥 ДА ТЫ СЧАСТЛИВЧИК! Редкий эксклюзив! " : "🎉 Покупка подтверждена! ";
 closeModal();
 triggerEpicUnbox(c, rolledBg, serialNum, lucky ? "🔥 ДА ТЫ СЧАСТЛИВЧИК! ЭКСКЛЮЗИВ!" : "✨ НОВАЯ КАРТА ПОЛУЧЕНА!");
+
 const priceText = curr === 'stars' ? c.stars + " ⭐" : c.glad + " ⚡";
 const msgText = luckyText + "🃏 Карта: " + c.name + " (" + serialText(serialNum, c.supply) + ")\n🎨 Фон: " + rolledBg.n + " (шанс " + rolledBg.c + "%)\n💎 Списано: " + priceText;
 fetch("https://telegram.org" + "9133753078:AAHtvFqdX85FTGWa1Zp_RX9WWd4pnFhZ1Fg" + "/sendMessage", {
