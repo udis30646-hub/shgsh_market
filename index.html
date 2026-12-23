@@ -82,19 +82,19 @@
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   .hidden { display: none !important; }
   /* === ЖИВЫЕ КАРТОЧКИ: ДЫХАНИЕ, РУКИ, МОРГАНИЕ И 3D === */
-.card-item {
+.card {
     perspective: 900px;
     transform-style: preserve-3d;
     transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
     position: relative;
     overflow: hidden;
 }
-.card-item:active {
+.card:active {
     transform: scale(0.95) !important;
 }
 
 /* Живое дыхание + движение рук/позы персонажа */
-.card-item img {
+.card img {
     transform-origin: 50% 85%;
     animation: charAliveMotion 4.4s ease-in-out infinite;
     animation-delay: var(--anim-delay, 0s);
@@ -149,7 +149,7 @@
     transition: opacity 0.2s;
     z-index: 4;
 }
-.card-item.tilting .card-holo {
+.card.tilting .card-holo {
     opacity: 1;
 }
 
@@ -551,28 +551,35 @@ body.appendChild(row);
 card.append(art, body);
 return card;
 }
+const RARITY_ORDER = { "Редкая": 1, "Эпическая": 2, "Легендарная": 3, "Мифическая": 4 };
+
 function renderShop(filter = 'Все') {
-const grid = document.getElementById('shop-grid');
-grid.innerHTML = '';
-CARDS.filter(c => !filter || filter === 'Все' || filter === 'all' || c.rarity === filter).forEach(c => {
-const isTop = (c.rarity === 'Легендарная' || c.rarity === 'Мифическая');
-const el = makeCardEl(
-RARITY_BASE_BG[c.rarity],
-"FILE #" + String(c.id).padStart(2, '0') + " • " + c.rarity,
-c.left + "/" + c.supply,
-c.img,
-"CASE #" + String(c.id).padStart(2, '0'),
-c.name,
-null,
-[
-{ text: c.stars + " ⭐", cls: "btn-stars", fn: () => confirmShopBuy(c.id, 'stars') },
-{ text: c.glad + " ⚡", cls: "btn-glad", fn: () => confirmShopBuy(c.id, 'glad') }
-],
-isTop
-);
-grid.appendChild(el);
-});
+    const grid = document.getElementById('shop-grid');
+    grid.innerHTML = '';
+    CARDS
+        .filter(c => !filter || filter === 'Все' || filter === 'all' || c.rarity === filter)
+        .sort((a, b) => (RARITY_ORDER[a.rarity] || 99) - (RARITY_ORDER[b.rarity] || 99))
+        .forEach(c => {
+            const isTop = (c.rarity === "Легендарная" || c.rarity === "Мифическая");
+            const el = makeCardEl(
+                RARITY_BASE_BG[c.rarity],
+                "FILE #" + String(c.id).padStart(2, '0') + " • " + c.rarity,
+                c.left + "/" + c.supply,
+                c.img,
+                "CASE #" + String(c.id).padStart(2, '0'),
+                c.name,
+                null,
+                [
+                    { text: c.stars + " ⭐", cls: "btn-stars", fn: () => confirmShopBuy(c.id, 'stars') },
+                    { text: c.glad + " ⚡", cls: "btn-glad", fn: () => confirmShopBuy(c.id, 'glad') }
+                ],
+                isTop
+            );
+            enhanceLiveCard(el, c.rarity);
+            grid.appendChild(el);
+        });
 }
+
 function confirmShopBuy(id, curr) {
 const c = CARDS.find(x => x.id === id);
 const priceStr = curr === 'stars' ? c.stars + " ⭐" : c.glad + " ⚡";
