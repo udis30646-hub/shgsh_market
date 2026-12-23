@@ -81,6 +81,158 @@
   @keyframes popSpin { 0% { transform: scale(0.2) rotateY(180deg); opacity: 0; } 100% { transform: scale(1) rotateY(0deg); opacity: 1; } }
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   .hidden { display: none !important; }
+  /* === ЖИВЫЕ КАРТОЧКИ: ДЫХАНИЕ, РУКИ, МОРГАНИЕ И 3D === */
+.card-item {
+    perspective: 900px;
+    transform-style: preserve-3d;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    position: relative;
+    overflow: hidden;
+}
+.card-item:active {
+    transform: scale(0.95) !important;
+}
+
+/* Живое дыхание + движение рук/позы персонажа */
+.card-item img {
+    transform-origin: 50% 85%;
+    animation: charAliveMotion 4.4s ease-in-out infinite;
+    animation-delay: var(--anim-delay, 0s);
+    will-change: transform, filter;
+}
+
+@keyframes charAliveMotion {
+    0%, 100% {
+        transform: translateY(0px) scale(1) rotate(0deg) skewX(0deg);
+    }
+    25% {
+        transform: translateY(-2.5px) scale(1.018) rotate(0.7deg) skewX(-0.6deg);
+    }
+    50% {
+        transform: translateY(-1px) scale(1.028) rotate(-0.4deg) skewX(0.5deg);
+    }
+    75% {
+        transform: translateY(-3px) scale(1.015) rotate(0.5deg) skewX(-0.4deg);
+    }
+}
+
+/* Эффект периодического моргания (мягкий прищур в верхней трети карточки) */
+.blink-overlay {
+    position: absolute;
+    top: 14%;
+    left: 15%;
+    width: 70%;
+    height: 22%;
+    background: radial-gradient(ellipse at center, rgba(15, 18, 28, 0.72) 0%, rgba(15, 18, 28, 0) 72%);
+    pointer-events: none;
+    opacity: 0;
+    transform: scaleY(0.05);
+    animation: charBlink 5.2s infinite;
+    animation-delay: var(--blink-delay, 1s);
+    z-index: 3;
+}
+
+@keyframes charBlink {
+    0%, 92%, 100% { opacity: 0; transform: scaleY(0.05); }
+    94% { opacity: 0.85; transform: scaleY(1); }
+    96% { opacity: 0; transform: scaleY(0.05); }
+    97.5% { opacity: 0.75; transform: scaleY(0.9); }
+}
+
+/* Голографический блик при касании / повороте */
+.card-holo {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.28) 50%, transparent 75%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 4;
+}
+.card-item.tilting .card-holo {
+    opacity: 1;
+}
+
+/* Аура и искры для Легендарных и Мифических карт */
+.rarity-aura-legendary {
+    box-shadow: 0 0 18px rgba(255, 193, 7, 0.35), inset 0 0 12px rgba(255, 215, 0, 0.25);
+}
+.rarity-aura-mythic {
+    box-shadow: 0 0 22px rgba(255, 59, 92, 0.5), inset 0 0 16px rgba(255, 80, 110, 0.35);
+    animation: mythicPulse 2.8s ease-in-out infinite;
+}
+@keyframes mythicPulse {
+    0%, 100% { box-shadow: 0 0 18px rgba(255, 59, 92, 0.45); }
+    50% { box-shadow: 0 0 30px rgba(255, 90, 120, 0.85); }
+}
+
+.sparkle-particle {
+    position: absolute;
+    bottom: 6px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 8px #ffd700;
+    pointer-events: none;
+    opacity: 0;
+    animation: floatSparkle 3s ease-in infinite;
+    z-index: 2;
+}
+@keyframes floatSparkle {
+    0% { transform: translateY(0) scale(0.5); opacity: 0; }
+    25% { opacity: 0.95; }
+    100% { transform: translateY(-130px) scale(1.2); opacity: 0; }
+}
+
+/* === ЭПИЧНАЯ РАСПАКОВКА + 3D-ОСМОТР ВО ВЕСЬ ЭКРАН === */
+#unbox-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 8, 15, 0.94);
+    backdrop-filter: blur(12px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 20px;
+    text-align: center;
+}
+#unbox-card-stage {
+    width: 240px;
+    border-radius: 20px;
+    padding: 14px;
+    background: #161b26;
+    box-shadow: 0 0 45px var(--flash-color, rgba(255, 215, 0, 0.7));
+    transform-style: preserve-3d;
+    transition: transform 0.12s ease-out;
+}
+#unbox-card-stage.spinning {
+    animation: cardUnboxSpin 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes cardUnboxSpin {
+    0% { transform: scale(0.2) rotateY(0deg); opacity: 0; }
+    60% { transform: scale(1.08) rotateY(720deg); opacity: 1; }
+    85% { transform: scale(0.96) rotateY(720deg); }
+    100% { transform: scale(1) rotateY(720deg); }
+}
+#unbox-flash {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle, var(--flash-color, #fff) 0%, transparent 75%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 9998;
+}
+#unbox-flash.boom {
+    animation: flashBoom 0.75s ease-out forwards;
+}
+@keyframes flashBoom {
+    0% { opacity: 0.95; transform: scale(0.5); }
+    100% { opacity: 0; transform: scale(2.2); }
+}
+
 </style>
 </head>
 <body>
@@ -105,14 +257,14 @@
 </div>
 
 <div id="page-shop">
-  <div class="tabs">
-    <div class="tab active" onclick="filterShop('Все', this)">Архив (16)</div>
-<div class="tab active" onclick="filterShop('Все', this)">Все</div>
+   <div class="tabs">
+    <div class="tab active" onclick="filterShop('Все', this)">Все</div>
+    <div class="tab" onclick="filterShop('Редкая', this)">Редкие</div>
     <div class="tab" onclick="filterShop('Эпическая', this)">Эпические</div>
     <div class="tab" onclick="filterShop('Легендарная', this)">Легендарные</div>
     <div class="tab" onclick="filterShop('Мифическая', this)">Мифические</div>
-  </div>
-  <div class="grid" id="shop-grid"></div>
+</div>
+
 </div>
 
 <div id="page-market" class="hidden">
@@ -254,7 +406,7 @@ const CARDS = [
     {id:11, name:"Камран: Милкисс", rarity:"Эпическая", supply:250, left:250, stars:85, glad:270, img:"card_11.png"},
     {id:12, name:"Ксюша: Игра без правил", rarity:"Мифическая", supply:10, left:10, stars:380, glad:1400, img:"card_12.png"},
     {id:13, name:"Полина и Наташа: Двойной удар", rarity:"Легендарная", supply:90, left:90, stars:210, glad:620, img:"card_13.png"},
-    {id:14, name:"Рита и Полина: Союз на одну серию", rarity:"Эпическая", supply:250, left:250, stars:95, glad:300, img:"card_14.png"},
+    {id:14, name:"Наташа и Полина: Союз на одну серию", rarity:"Эпическая", supply:250, left:250, stars:95, glad:300, img:"card_14.png"},
     {id:15, name:"Полина, Ксюша и Рита: Ночной ультиматум", rarity:"Мифическая", supply:10, left:10, stars:450, glad:1800, img:"card_15.png"},
     {id:16, name:"Вачик: Главный по шуму", rarity:"Легендарная", supply:99, left:99, stars:179, glad:549, img:"card_16.png"}
 ];
@@ -556,7 +708,8 @@ myInventory.unshift({ uid: "nft_" + Date.now(), cardId: l.cardId, num: l.num, bg
 updateHeader();
 renderMarket();
 renderMyCards();
-tg.showAlert("Куплено: " + c.name + " (" + serialText(l.num, c.supply) + ")");
+triggerEpicUnbox(c, l.bg, l.num, "🎉 КАРТА КУПЛЕНА С РЫНКА!");
+
 }
 function renderMyCards() {
 const grid = document.getElementById('my-cards-grid');
@@ -575,6 +728,7 @@ null,
 item.isOwnerDemo
 );
 el.onclick = () => openCardDetails(item.uid);
+enhanceLiveCard(el, c.rarity);
 grid.appendChild(el);
 });
 renderShowcase();
@@ -892,8 +1046,120 @@ document.getElementById('sub-owner').classList.toggle('hidden', sub !== 'owner')
 }
 function closeModal(e) { if (!e || e.target.id === 'modal-bg') document.getElementById('modal-bg').classList.add('hidden'); }
 updateHeader();
+function enhanceLiveCard(el, rarity) {
+    el.style.setProperty('--anim-delay', -(Math.random() * 4).toFixed(2) + 's');
+    el.style.setProperty('--blink-delay', (Math.random() * 4.5).toFixed(2) + 's');
+
+    const blink = document.createElement('div');
+    blink.className = 'blink-overlay';
+    el.appendChild(blink);
+
+    const holo = document.createElement('div');
+    holo.className = 'card-holo';
+    el.appendChild(holo);
+
+    if (rarity === 'Легендарная' || rarity === 'Мифическая') {
+        el.classList.add(rarity === 'Мифическая' ? 'rarity-aura-mythic' : 'rarity-aura-legendary');
+        const count = rarity === 'Мифическая' ? 6 : 3;
+        for (let i = 0; i < count; i++) {
+            const sp = document.createElement('div');
+            sp.className = 'sparkle-particle';
+            sp.style.left = (12 + Math.random() * 76) + '%';
+            sp.style.animationDelay = (Math.random() * 2.8).toFixed(2) + 's';
+            if (rarity === 'Мифическая') sp.style.boxShadow = '0 0 8px #ff4d6d';
+            el.appendChild(sp);
+        }
+    }
+
+    const handleMove = (clientX, clientY) => {
+        const rect = el.getBoundingClientRect();
+        const x = (clientX - rect.left) / rect.width - 0.5;
+        const y = (clientY - rect.top) / rect.height - 0.5;
+        el.classList.add('tilting');
+        el.style.transform = `perspective(700px) rotateY(${(x * 22).toFixed(1)}deg) rotateX(${(-y * 22).toFixed(1)}deg) scale(1.03)`;
+    };
+    const resetTilt = () => {
+        el.classList.remove('tilting');
+        el.style.transform = '';
+    };
+
+    el.addEventListener('touchstart', () => {
+        if (window.Telegram?.WebApp?.HapticFeedback) {
+            window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
+        }
+    }, { passive: true });
+    el.addEventListener('touchmove', (e) => {
+        if (e.touches[0]) handleMove(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    el.addEventListener('touchend', resetTilt);
+    el.addEventListener('mousemove', (e) => handleMove(e.clientX, e.clientY));
+    el.addEventListener('mouseleave', resetTilt);
+}
+
+function triggerEpicUnbox(card, bgObj, num, titleText = "✨ НОВАЯ КАРТА ПОЛУЧЕНА!") {
+    const overlay = document.getElementById('unbox-overlay');
+    const stage = document.getElementById('unbox-card-stage');
+    const flash = document.getElementById('unbox-flash');
+
+    const flashColor = card.rarity === 'Мифическая' ? '#ff3b5c' :
+                       card.rarity === 'Легендарная' ? '#ffd700' :
+                       card.rarity === 'Эпическая' ? '#b5179e' : '#4cc9f0';
+
+    overlay.style.setProperty('--flash-color', flashColor);
+    flash.style.setProperty('--flash-color', flashColor);
+
+    document.getElementById('unbox-title').innerText = titleText;
+    document.getElementById('unbox-img').src = card.img;
+    document.getElementById('unbox-name').innerText = `${card.name} (#${String(num).padStart(3, '0')})`;
+    document.getElementById('unbox-meta').innerText = `${card.rarity} • Фон: ${bgObj ? (bgObj.name || bgObj) : 'Базовый'}`;
+    if (bgObj && bgObj.bg) stage.style.background = bgObj.bg;
+
+    overlay.style.display = 'flex';
+    stage.classList.remove('spinning');
+    flash.classList.remove('boom');
+    void stage.offsetWidth;
+    stage.classList.add('spinning');
+    flash.classList.add('boom');
+
+    if (window.Telegram?.WebApp?.HapticFeedback) {
+        window.Telegram.WebApp.HapticFeedback.notificationOccurred('success');
+    }
+}
+
+function closeUnboxOverlay() {
+    document.getElementById('unbox-overlay').style.display = 'none';
+}
+
+const unboxStage = document.getElementById('unbox-card-stage');
+if (unboxStage) {
+    const tiltStage = (cx, cy) => {
+        const r = unboxStage.getBoundingClientRect();
+        const x = (cx - r.left) / r.width - 0.5;
+        const y = (cy - r.top) / r.height - 0.5;
+        unboxStage.classList.remove('spinning');
+        unboxStage.style.transform = `perspective(800px) rotateY(${(x * 36).toFixed(1)}deg) rotateX(${(-y * 36).toFixed(1)}deg) scale(1.04)`;
+    };
+    unboxStage.addEventListener('touchmove', (e) => {
+        if (e.touches[0]) tiltStage(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    unboxStage.addEventListener('touchend', () => { unboxStage.style.transform = ''; });
+    unboxStage.addEventListener('mousemove', (e) => tiltStage(e.clientX, e.clientY));
+    unboxStage.addEventListener('mouseleave', () => { unboxStage.style.transform = ''; });
+}
+
 renderShop('Все');
 renderMyCards();
 </script>
+<div id="unbox-flash"></div>
+<div id="unbox-overlay">
+    <div id="unbox-title" style="font-size:18px;font-weight:800;margin-bottom:14px;color:#fff;">✨ НОВАЯ КАРТА ПОЛУЧЕНА!</div>
+    <div id="unbox-card-stage">
+        <img id="unbox-img" src="" style="width:100%;border-radius:14px;display:block;">
+        <div id="unbox-name" style="font-weight:800;font-size:16px;margin-top:10px;color:#fff;"></div>
+        <div id="unbox-meta" style="font-size:12px;opacity:0.85;margin-top:4px;color:#ffd700;"></div>
+    </div>
+    <div style="font-size:11px;opacity:0.6;margin-top:10px;">Покрути карту пальцем в 3D</div>
+    <button onclick="closeUnboxOverlay()" style="margin-top:16px;padding:12px 28px;border:none;border-radius:12px;background:#2ea6ff;color:#fff;font-weight:700;font-size:14px;">Забрать в архив</button>
+</div>
 </body>
 </html>
