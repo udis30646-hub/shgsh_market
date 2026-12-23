@@ -195,8 +195,8 @@ if (isOwner) {
 document.getElementById('u-role').innerText = "👑 Создатель проекта";
 document.getElementById('tab-owner').classList.remove('hidden');
 }
-let starsBal = 0;
-let gladBal = 50;
+let starsBal = Number(localStorage.getItem('shgsh_stars')) || 0;
+let gladBal = localStorage.getItem('shgsh_glad') !== null ? Number(localStorage.getItem('shgsh_glad')) : 50;
 let tradeVolume = 0;
 let equippedBadge = "";
 let promoCodes = { "ШГШ9": 25, "ГЛАДЕНКО": 30 };
@@ -262,20 +262,28 @@ let myInventory = [];
 let showcaseIds = [];
 let marketListings = [];
 if (isOwner) {
-CARDS.forEach(c => {
-myInventory.push({
-uid: "owner_demo_" + c.id,
-cardId: c.id,
-num: 1,
-bg: BACKGROUNDS[c.rarity][BACKGROUNDS[c.rarity].length - 1],
-buyPrice: 0,
-isOwnerDemo: true
-});
-});
+    if (starsBal < 500) {
+        starsBal = 500;
+        localStorage.setItem('shgsh_stars', starsBal);
+    }
+    CARDS.forEach(c => {
+        myInventory.push({
+            uid: "owner_demo_" + c.id,
+            cardId: c.id,
+            num: 1,
+            bg: BACKGROUNDS[c.rarity][BACKGROUNDS[c.rarity].length - 1],
+            buyPrice: 0,
+            isOwnerDemo: true
+        });
+    });
 }
+
 function updateHeader() {
 document.getElementById('bal-stars').innerText = starsBal + " ⭐ +";
 document.getElementById('bal-glad').innerText = gladBal + " ⚡";
+localStorage.setItem('shgsh_stars', starsBal);
+localStorage.setItem('shgsh_glad', gladBal);
+
 document.getElementById('my-count').innerText = myInventory.length;
 document.getElementById('equipped-badge').innerText = equippedBadge;
 let totalVal = myInventory.reduce((acc, item) => {
