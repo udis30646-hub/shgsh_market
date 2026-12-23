@@ -394,7 +394,7 @@ return card;
 function renderShop(filter = 'Все') {
 const grid = document.getElementById('shop-grid');
 grid.innerHTML = '';
-CARDS.filter(c => filter === 'Все' || c.rarity === filter).forEach(c => {
+CARDS.filter(c => !filter || filter === 'Все' || filter === 'all' || c.rarity === filter).forEach(c => {
 const isTop = (c.rarity === 'Легендарная' || c.rarity === 'Мифическая');
 const el = makeCardEl(
 RARITY_BASE_BG[c.rarity],
