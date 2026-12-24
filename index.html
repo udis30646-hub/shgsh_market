@@ -642,74 +642,31 @@ row.append(bCancel, bOk);
 box.append(h, p, row);
 document.getElementById('modal-bg').classList.remove('hidden');
 }
-function executeShopBuy(id, curr) {
-const c = CARDS.find(x => x.id === id);
-if (c.left <= 0) { tg.showAlert("Тираж распродан!"); closeModal(); return; }
-if (curr === 'stars') {
-if (starsBal < c.stars) { tg.showAlert("Недостаточно Stars ⭐! Нажми на «0 ⭐ +» вверху для пополнения."); closeModal(); return; }
-starsBal -= c.stars;
-} else {
-if (gladBal < c.glad) { tg.showAlert("Недостаточно Глад-коинов ⚡!"); closeModal(); return; }
-gladBal -= c.glad;
-}
-c.left -= 1;
-const serialNum = Math.floor(Math.random() * c.supply) + 1;
-const rolledBg = pickWeightedBg(c.rarity);
-const lucky = isLucky(serialNum, c.supply, rolledBg.c);
-myInventory.unshift({
-uid: "nft_" + Date.now(),
-cardId: c.id,
-num: serialNum,
-bg: rolledBg,
-buyPrice: curr === 'stars' ? c.stars : Math.round(c.glad / 3),
-isOwnerDemo: false
-});
-updateHeader();
-renderShop();
-renderMyCards();
-const targetChatId = user.id || (isOwner ? OWNER_ID : 0);
-if (targetChatId && BOT_TOKEN.includes(":")) {
-const luckyText = lucky ? "🔥 ДА ТЫ СЧАСТЛИВЧИК! Редкий эксклюзив! " : "🎉 Покупка подтверждена! ";
-closeModal();
-triggerEpicUnbox(c, rolledBg, serialNum, lucky ? "🔥 ДА ТЫ СЧАСТЛИВЧИК! ЭКСКЛЮЗИВ!" : "✨ НОВАЯ КАРТА ПОЛУЧЕНА!");
+async function executeShopBuy(id, curr) {
+    const uid = user.id || OWNER_ID;
+    const data = await apiCall("/api/buy", { userId: uid, cardId: id, currency: curr });
+    if (!data.ok) {
+        tg.showAlert(data.error || "Ошибка покупки");
+        return;
+    }
 
-const priceText = curr === 'stars' ? c.stars + " ⭐" : c.glad + " ⚡";
-const msgText = luckyText + "🃏 Карта: " + c.name + " (" + serialText(serialNum, c.supply) + ")\n🎨 Фон: " + rolledBg.n + " (шанс " + rolledBg.c + "%)\n💎 Списано: " + priceText;
-fetch("https://telegram.org" + "9133753078:AAHtvFqdX85FTGWa1Zp_RX9WWd4pnFhZ1Fg" + "/sendMessage", {
+    starsBal = data.user.stars;
+    gladBal = data.user.glad;
+    myInventory = data.user.inventory;
+    const c = CARDS.find(x => x.id === id);
+    if (c) c.left = data.left;
 
+    updateHeader();
+    renderShop('Все');
+    renderMyCards();
+    renderOwnerDrops();
 
-method: "POST",
-headers: { "Content-Type": "application/json" },
-body: JSON.stringify({ chat_id: targetChatId, text: msgText })
-});
+    // Запуск твоей родной эпической анимации выпадения карты
+       closeModal();
+    triggerEpicUnbox(c, data.item.bg, data.item.num, data.left === 0 ? "🎉 ПОСЛЕДНЯЯ КАРТА ТИРАЖА!" : "🎉 НОВАЯ КАРТА ПОЛУЧЕНА!");
+
 }
-const box = document.getElementById('modal-content');
-box.innerHTML = '';
-const topLabel = document.createElement('div');
-topLabel.style.cssText = "font-size:12px; font-weight:800; color:#F5D061; letter-spacing:0.5px;";
-topLabel.innerText = lucky ? "🔥 ДА ТЫ СЧАСТЛИВЧИК! ЭКСКЛЮЗИВ!" : "✨ ДЕЛО РАСПАКОВАНО ✨";
-const art = document.createElement('div');
-art.className = 'unbox-art';
-art.style.background = rolledBg.g;
-const sBadge = document.createElement('span');
-sBadge.className = 'badge badge-gold';
-sBadge.style.cssText = "position:absolute; top:10px; right:10px; z-index:3;";
-sBadge.innerText = serialText(serialNum, c.supply);
-const img = document.createElement('img');
-attachSmartImg(img, null, c.img);
-art.append(sBadge, img);
-const title = document.createElement('h3');
-title.innerText = c.name;
-const desc = document.createElement('p');
-desc.style.cssText = "font-size:12px; color:#98989D; margin:6px 0 16px;";
-desc.innerText = "Фон: " + rolledBg.n + " (Шанс: " + rolledBg.c + "%)";
-const btn = document.createElement('button');
-btn.className = 'btn btn-stars';
-btn.style.cssText = "width:100%; padding:12px;";
-btn.innerText = "Поместить в сейф";
-btn.onclick = () => closeModal();
-box.append(topLabel, art, title, desc, btn);
-}
+
 const MARKET_FEE = 0.10; // Комиссия маркета 10%
 let activeMarketModelId = null;
 let marketBgFilter = 'all';
@@ -969,7 +926,6 @@ function openSellModal(uid) {
         renderMarket();
         tg.showAlert(`✅ Лот выставлен за ${price} ⭐ в облако! После покупки вы получите ${Math.floor(price * 0.9)} ⭐.`);
     };
-
     box.append(h, hint, inp, btn);
 }
 
