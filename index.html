@@ -595,7 +595,7 @@ function renderShop(filter = 'Все') {
     const grid = document.getElementById('shop-grid');
     grid.innerHTML = '';
     CARDS
-        .filter(c => !filter || filter === 'Все' || filter === 'all' || c.rarity === filter)
+.filter(c => !c.locked && (!filter || filter === 'Все' || filter === 'all' || c.rarity === filter))
         .sort((a, b) => (RARITY_ORDER[a.rarity] || 99) - (RARITY_ORDER[b.rarity] || 99))
         .forEach(c => {
             const isTop = (c.rarity === "Легендарная" || c.rarity === "Мифическая");
@@ -1325,13 +1325,18 @@ function renderOwnerDrops() {
     box.innerHTML = '';
     CARDS.forEach(c => {
         const row = document.createElement('div');
-        row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.05);padding:6px 10px;border-radius:8px;font-size:11px;';
-        row.innerHTML = `
-            <span><b>#${String(c.id).padStart(2,'0')}</b> ${c.name} (${c.left}/${c.supply})</span>
-            <button onclick="toggleCardDrop(${c.id})" style="border:none;border-radius:6px;padding:4px 8px;font-weight:700;cursor:pointer;background:${c.locked ? '#2ea6ff' : '#ff4d6d'};color:#fff;">
-                ${c.locked ? '🚀 Открыть' : '🔒 Скрыть'}
-            </button>
-        `;
+        row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.06);padding:8px 10px;border-radius:8px;font-size:12px;';
+
+        const info = document.createElement('span');
+        info.innerHTML = `<b>#${String(c.id).padStart(2,'0')}</b> ${c.name} <span style="opacity:0.6;">(${c.left}/${c.supply})</span>`;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.style.cssText = `border:none;border-radius:6px;padding:6px 10px;font-weight:700;cursor:pointer;background:${c.locked ? '#2ea6ff' : '#ff4d6d'};color:#fff;flex-shrink:0;`;
+        btn.innerText = c.locked ? '🚀 Открыть' : '🔒 Скрыть';
+        btn.onclick = () => toggleCardDrop(c.id);
+
+        row.append(info, btn);
         box.appendChild(row);
     });
 }
@@ -1345,7 +1350,11 @@ function toggleCardDrop(id) {
     localStorage.setItem('shgsh_locked_cards', JSON.stringify(map));
     renderOwnerDrops();
     renderShop('Все');
+    if (window.Telegram?.WebApp?.HapticFeedback) {
+        window.Telegram.WebApp.HapticFeedback.impactOccurred('medium');
+    }
 }
+
 renderShop('Все');
 renderMyCards();
 renderOwnerDrops();
