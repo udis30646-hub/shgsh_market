@@ -321,6 +321,11 @@
     <button class="btn btn-stars" style="width:100%; margin-top:8px;" onclick="createPromo()">Создать шифр</button>
     <p style="font-size:11px; color:#98989D; margin-top:10px;">👁️ Все 16 демо-карт открыты в инвентаре для примерки 43 фонов. Продажа и передача заблокированы, тираж игроков не тратится.</p>
   </div>
+  <div style="margin-top:14px;border-top:1px solid rgba(255,255,255,0.1);padding-top:10px;">
+    <div style="font-size:12px;font-weight:700;color:#ffd700;margin-bottom:8px;">📦 Управление дропами (остатки на витрине):</div>
+    <div id="owner-drops-list" style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
+</div>
+
 </div>
 
 <div class="nav">
@@ -394,6 +399,7 @@ const BACKGROUNDS = {
 ]
 };
 const CARDS = [
+    // === ВОЛНА 1: ОСНОВНОЙ АРХИВ (#1 — #16) ===
     {id:1, name:"Дима: Скрытая запись", rarity:"Легендарная", supply:99, left:99, stars:199, glad:600, img:"card_1.png"},
     {id:2, name:"Ксюша: Ночной звонок", rarity:"Эпическая", supply:250, left:250, stars:89, glad:280, img:"card_2.png"},
     {id:3, name:"Наташа: Шпаргалка", rarity:"Редкая", supply:500, left:500, stars:35, glad:120, img:"card_3.png"},
@@ -407,10 +413,41 @@ const CARDS = [
     {id:11, name:"Камран: Милкисс", rarity:"Эпическая", supply:250, left:250, stars:85, glad:270, img:"card_11.png"},
     {id:12, name:"Ксюша: Игра без правил", rarity:"Мифическая", supply:10, left:10, stars:380, glad:1400, img:"card_12.png"},
     {id:13, name:"Полина и Наташа: Двойной удар", rarity:"Легендарная", supply:90, left:90, stars:210, glad:620, img:"card_13.png"},
-    {id:14, name:"Наташа и Полина: Союз на одну серию", rarity:"Эпическая", supply:250, left:250, stars:95, glad:300, img:"card_14.png"},
+    {id:14, name:"Рита и Полина: Союз на одну серию", rarity:"Эпическая", supply:250, left:250, stars:95, glad:300, img:"card_14.png"},
     {id:15, name:"Полина, Ксюша и Рита: Ночной ультиматум", rarity:"Мифическая", supply:10, left:10, stars:450, glad:1800, img:"card_15.png"},
-    {id:16, name:"Вачик: Главный по шуму", rarity:"Легендарная", supply:99, left:99, stars:179, glad:549, img:"card_16.png"}
+    {id:16, name:"Вачик: Главный по шуму", rarity:"Легендарная", supply:99, left:99, stars:179, glad:549, img:"card_16.png"},
+
+    // === ВОЛНА 2: СПОРТ И ТОПИКИ (#17 — #25) ===
+    {id:17, name:"Ксюша: Спортивный режим", rarity:"Эпическая", supply:250, left:250, stars:95, glad:300, img:"card_17.png", locked:true},
+    {id:18, name:"Рита: Фитнес-зал", rarity:"Легендарная", supply:90, left:90, stars:210, glad:620, img:"card_18.png", locked:true},
+    {id:19, name:"Наташа: Утренняя пробежка", rarity:"Редкая", supply:500, left:500, stars:35, glad:120, img:"card_19.png", locked:true},
+    {id:20, name:"Ксюша и Рита: Спарринг", rarity:"Мифическая", supply:10, left:10, stars:420, glad:1600, img:"card_20.png", locked:true},
+    {id:21, name:"Наташа и Ксюша: После уроков", rarity:"Эпическая", supply:250, left:250, stars:90, glad:290, img:"card_21.png", locked:true},
+    {id:22, name:"Рита: Тёмная эстетика", rarity:"Эпическая", supply:250, left:250, stars:95, glad:300, img:"card_22.png", locked:true},
+    {id:23, name:"Ксюша: Главный трек", rarity:"Легендарная", supply:85, left:85, stars:220, glad:650, img:"card_23.png", locked:true},
+    {id:24, name:"Наташа: Секретный чат", rarity:"Редкая", supply:500, left:500, stars:40, glad:130, img:"card_24.png", locked:true},
+    {id:25, name:"Ксюша, Наташа и Рита: Спортивный триумф", rarity:"Мифическая", supply:10, left:10, stars:480, glad:1900, img:"card_25.png", locked:true},
+
+    // === ВОЛНА 3: ПЛОХОЙ ПОДРОСТОК (#26 — #35) ===
+    {id:26, name:"Мила: Ночной бунт", rarity:"Эпическая", supply:250, left:250, stars:95, glad:300, img:"card_26.png", locked:true},
+    {id:27, name:"Вачик: Уличный авторитет", rarity:"Легендарная", supply:90, left:90, stars:215, glad:630, img:"card_27.png", locked:true},
+    {id:28, name:"Алёна: Дерзкий взгляд", rarity:"Эпическая", supply:250, left:250, stars:95, glad:300, img:"card_28.png", locked:true},
+    {id:29, name:"Мила: Громче всех", rarity:"Редкая", supply:500, left:500, stars:38, glad:125, img:"card_29.png", locked:true},
+    {id:30, name:"Вачик: Ночной заезд", rarity:"Эпическая", supply:250, left:250, stars:95, glad:300, img:"card_30.png", locked:true},
+    {id:31, name:"Алёна: Своя игра", rarity:"Легендарная", supply:85, left:85, stars:220, glad:650, img:"card_31.png", locked:true},
+    {id:32, name:"Мила и Алёна: Две проблемы", rarity:"Легендарная", supply:80, left:80, stars:230, glad:680, img:"card_32.png", locked:true},
+    {id:33, name:"Вачик и Мила: Поздний рейс", rarity:"Эпическая", supply:250, left:250, stars:98, glad:310, img:"card_33.png", locked:true},
+    {id:34, name:"Вачик и Алёна: Против системы", rarity:"Мифическая", supply:10, left:10, stars:430, glad:1650, img:"card_34.png", locked:true},
+    {id:35, name:"Вачик, Мила и Алёна: Ночная банда", rarity:"Мифическая", supply:10, left:10, stars:490, glad:1950, img:"card_35.png", locked:true},
+
+    // === ВОЛНА 4: ФИНАЛ КОЛЛЕКЦИИ (#36 — #40) ===
+    {id:36, name:"Дима: Тёмная сторона", rarity:"Легендарная", supply:85, left:85, stars:225, glad:660, img:"card_36.png", locked:true},
+    {id:37, name:"Ксюша: Королева драмы", rarity:"Мифическая", supply:10, left:10, stars:450, glad:1750, img:"card_37.png", locked:true},
+    {id:38, name:"Дерзкий: Срыв урока", rarity:"Редкая", supply:500, left:500, stars:39, glad:130, img:"card_38.png", locked:true},
+    {id:39, name:"Наташа и Рита: Разговор по душам", rarity:"Эпическая", supply:250, left:250, stars:92, glad:295, img:"card_39.png", locked:true},
+    {id:40, name:"Агент Гладенко: Легенда ШГШ", rarity:"Мифическая", supply:5, left:5, stars:600, glad:2500, img:"card_40.png", locked:true}
 ];
+
 let myInventory = [];
 let showcaseIds = [];
 let marketListings = [];
@@ -673,55 +710,139 @@ btn.innerText = "Поместить в сейф";
 btn.onclick = () => closeModal();
 box.append(topLabel, art, title, desc, btn);
 }
-function renderMarket(filter = 'all') {
-const grid = document.getElementById('market-grid');
-grid.innerHTML = '';
-let list = [...marketListings];
-if (filter === 'rare_num') list = list.filter(l => [1,2,3,7,13,69,77,100,111,222,333].includes(l.num));
-if (filter === 'cheap') list.sort((a,b) => a.price - b.price);
-if (!list.length) {
-const empty = document.createElement('div');
-empty.style.cssText = "grid-column:span 2; text-align:center; color:#8E8E93; padding:36px 10px; font-size:13px;";
-empty.innerText = "На маркете пока нет выставленных лотов от игроков.";
-grid.appendChild(empty);
-return;
-}
-list.forEach(l => {
-const c = CARDS.find(x => x.id === l.cardId);
-const el = makeCardEl(
-l.bg.g,
-l.bg.c + "%",
-serialText(l.num, c.supply),
-c.img,
-"CASE #" + c.id,
-c.name,
-"Фон: " + l.bg.n + " • " + l.seller,
-[{ text: "Купить за " + l.price + " " + l.currency, cls: "btn-stars", fn: () => executeMarketBuy(l.uid) }]
-);
-grid.appendChild(el);
-});
-}
-function executeMarketBuy(uid) {
-const idx = marketListings.findIndex(x => x.uid === uid);
-if (idx === -1) return;
-const l = marketListings[idx];
-if (l.currency === '⭐') {
-if (starsBal < l.price) { tg.showAlert("Не хватает Stars ⭐!"); return; }
-starsBal -= l.price;
-tradeVolume += l.price;
-} else {
-if (gladBal < l.price) { tg.showAlert("Не хватает Глад-коинов ⚡!"); return; }
-gladBal -= l.price;
-}
-marketListings.splice(idx, 1);
-const c = CARDS.find(x => x.id === l.cardId);
-myInventory.unshift({ uid: "nft_" + Date.now(), cardId: l.cardId, num: l.num, bg: l.bg, buyPrice: l.price, isOwnerDemo: false });
-updateHeader();
-renderMarket();
-renderMyCards();
-triggerEpicUnbox(c, l.bg, l.num, "🎉 КАРТА КУПЛЕНА С РЫНКА!");
+const MARKET_FEE = 0.10; // Комиссия маркета 10%
+let activeMarketModelId = null;
+let marketBgFilter = 'all';
+let marketSortMode = 'price_asc';
 
+if (!marketListings || marketListings.length === 0) {
+    marketListings = [
+        { uid: 'test_1', cardId: 2, num: 4, bg: { name: 'Морозный стакан', bg: 'linear-gradient(135deg, #4cc9f0, #4361ee)', chance: 5 }, price: 110, currency: 'stars', seller: 'Агент Тестер' },
+        { uid: 'test_2', cardId: 2, num: 19, bg: { name: 'Ночной ковыль', bg: 'linear-gradient(135deg, #2b2d42, #8d99ae)', chance: 15 }, price: 95, currency: 'stars', seller: 'Агент Тестер' },
+        { uid: 'test_3', cardId: 9, num: 7, bg: { name: 'Золотой закат', bg: 'linear-gradient(135deg, #f77f00, #fcbf49)', chance: 3 }, price: 240, currency: 'stars', seller: 'Агент Тестер' }
+    ];
 }
+
+function getMinMarketPrice(card) {
+    return Math.ceil(card.stars * 1.02); // Изначальная цена + 2%
+}
+
+function filterMarket(mode, btn) {
+    if (btn) {
+        btn.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+    }
+    marketSortMode = mode === 'cheap' ? 'price_asc' : mode === 'rare_num' ? 'num_asc' : 'price_asc';
+    renderMarket();
+}
+
+function renderMarket() {
+    const grid = document.getElementById('market-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+
+    // УРОВЕНЬ 1: Каталог папок по каждой отдельной модели NFT
+    if (!activeMarketModelId) {
+        const modelsWithLots = CARDS.filter(c => marketListings.some(l => l.cardId === c.id));
+        if (modelsWithLots.length === 0) {
+            const empty = document.createElement('div');
+            empty.style.cssText = 'grid-column:span 2; text-align:center; color:#8890a0; padding:30px 10px; font-size:13px;';
+            empty.innerText = 'На маркете пока нет выставленных лотов от игроков.';
+            grid.appendChild(empty);
+            return;
+        }
+        modelsWithLots.forEach(c => {
+            const lots = marketListings.filter(l => l.cardId === c.id);
+            const floor = Math.min(...lots.map(l => l.price));
+            const el = makeCardEl(
+                RARITY_BASE_BG[c.rarity],
+                c.rarity,
+                lots.length + " шт.",
+                c.img,
+                "ОТ " + floor + " ⭐",
+                c.name,
+                null,
+                [{ text: "Открыть лоты (" + lots.length + ")", cls: "btn-stars", fn: () => { activeMarketModelId = c.id; marketBgFilter = 'all'; renderMarket(); } }],
+                c.rarity === "Легендарная" || c.rarity === "Мифическая"
+            );
+            enhanceLiveCard(el, c.rarity);
+            grid.appendChild(el);
+        });
+        return;
+    }
+
+    // УРОВЕНЬ 2: Внутри конкретной NFT (фильтр по цвету фона + сортировка по цене и номеру)
+    const model = CARDS.find(c => c.id === activeMarketModelId);
+    let lots = marketListings.filter(l => l.cardId === activeMarketModelId);
+    const uniqueBgs = [...new Set(lots.map(l => l.bg?.name || 'Базовый'))];
+
+    const controls = document.createElement('div');
+    controls.style.cssText = 'grid-column:span 2; display:flex; flex-direction:column; gap:8px; margin-bottom:6px;';
+    controls.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <button onclick="activeMarketModelId=null;renderMarket()" style="background:rgba(255,255,255,0.1); border:none; color:#fff; padding:6px 12px; border-radius:8px; font-weight:700;">← Ко всем моделям</button>
+            <span style="font-size:12px; font-weight:700; color:#ffd700;">${model ? model.name : ''}</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+            <select onchange="marketBgFilter=this.value;renderMarket()" style="flex:1; background:#1c2230; color:#fff; border:1px solid rgba(255,255,255,0.15); border-radius:8px; padding:6px; font-size:12px;">
+                <option value="all">🎨 Все цвета фонов</option>
+                ${uniqueBgs.map(bg => `<option value="${bg}" ${marketBgFilter === bg ? 'selected' : ''}>${bg}</option>`).join('')}
+            </select>
+            <select onchange="marketSortMode=this.value;renderMarket()" style="flex:1; background:#1c2230; color:#fff; border:1px solid rgba(255,255,255,0.15); border-radius:8px; padding:6px; font-size:12px;">
+                <option value="price_asc" ${marketSortMode === 'price_asc' ? 'selected' : ''}>⭐ Сначала дешевле</option>
+                <option value="price_desc" ${marketSortMode === 'price_desc' ? 'selected' : ''}>⭐ Сначала дороже</option>
+                <option value="num_asc" ${marketSortMode === 'num_asc' ? 'selected' : ''}>#️⃣ Номер по возрастанию</option>
+                <option value="num_desc" ${marketSortMode === 'num_desc' ? 'selected' : ''}>#️⃣ Номер по убыванию</option>
+            </select>
+        </div>
+    `;
+    grid.appendChild(controls);
+
+    if (marketBgFilter !== 'all') {
+        lots = lots.filter(l => (l.bg?.name || 'Базовый') === marketBgFilter);
+    }
+    lots.sort((a, b) => {
+        if (marketSortMode === 'price_asc') return a.price - b.price;
+        if (marketSortMode === 'price_desc') return b.price - a.price;
+        if (marketSortMode === 'num_asc') return a.num - b.num;
+        return b.num - a.num;
+    });
+
+    lots.forEach(l => {
+        const el = makeCardEl(
+            l.bg?.bg || RARITY_BASE_BG[model.rarity],
+            (l.bg?.name || 'Базовый') + (l.bg?.chance ? ` (${l.bg.chance}%)` : ''),
+            "#" + String(l.num).padStart(3, '0'),
+            model.img,
+            "ПРОДАВЕЦ: " + (l.seller || "Агент"),
+            model.name,
+            null,
+            [{ text: "Купить за " + l.price + " ⭐", cls: "btn-stars", fn: () => executeMarketBuy(l.uid) }],
+            model.rarity === "Легендарная" || model.rarity === "Мифическая"
+        );
+        enhanceLiveCard(el, model.rarity);
+        grid.appendChild(el);
+    });
+}
+
+function executeMarketBuy(uid) {
+    const idx = marketListings.findIndex(x => x.uid === uid);
+    if (idx === -1) return;
+    const l = marketListings[idx];
+    if (starsBal < l.price) { tg.showAlert("Не хватает Stars ⭐!"); return; }
+    starsBal -= l.price;
+    tradeVolume += l.price;
+    const sellerGets = Math.floor(l.price * (1 - MARKET_FEE)); // Продавец получает 90% (комиссия 10%)
+
+    marketListings.splice(idx, 1);
+    const c = CARDS.find(x => x.id === l.cardId);
+    myInventory.unshift({ uid: "nft_" + Date.now(), cardId: l.cardId, num: l.num, bg: l.bg, buyPrice: l.price, isOwnerDemo: false });
+    updateHeader();
+    renderMarket();
+    renderMyCards();
+    triggerEpicUnbox(c, l.bg, l.num, `🎉 КУПЛЕНО! (Продавец получил ${sellerGets} ⭐ с комиссией 10%)`);
+}
+
 function renderMyCards() {
 const grid = document.getElementById('my-cards-grid');
 grid.innerHTML = '';
@@ -798,31 +919,64 @@ box.appendChild(bShow);
 document.getElementById('modal-bg').classList.remove('hidden');
 }
 function openSellModal(uid) {
-const item = myInventory.find(x => x.uid === uid);
-const c = CARDS.find(x => x.id === item.cardId);
-const box = document.getElementById('modal-content');
-box.innerHTML = '';
-const h = document.createElement('h3');
-h.innerText = "Выставить на маркет (комиссия 5%)";
-const inp = document.createElement('input');
-inp.className = 'inp';
-inp.type = 'number';
-inp.value = c.stars + 20;
-inp.style.cssText = "width:100%; margin:12px 0;";
-const btn = document.createElement('button');
-btn.className = 'btn btn-stars';
-btn.style.width = '100%';
-btn.innerText = "Подтвердить продажу";
-btn.onclick = () => {
-const price = parseInt(inp.value);
-if (!price || price < 10) return;
-const idx = myInventory.findIndex(x => x.uid === uid);
-myInventory.splice(idx, 1);
-marketListings.unshift({ uid: "m_" + Date.now(), cardId: item.cardId, num: item.num, bg: item.bg, price, currency: "⭐", seller: "@" + (user.username || "agent") });
-updateHeader(); renderMyCards(); renderMarket(); closeModal();
-tg.showAlert("Лот выставлен на маркет за " + price + " ⭐!");
-};
-box.append(h, inp, btn);
+    const item = myInventory.find(x => x.uid === uid);
+    const c = CARDS.find(x => x.id === item.cardId);
+    const minPrice = getMinMarketPrice(c); // Изначальная цена + 2%
+    const box = document.getElementById('modal-content');
+    box.innerHTML = '';
+
+    const h = document.createElement('h3');
+    h.innerText = "Выставить на маркет (комиссия 10%)";
+
+    const hint = document.createElement('div');
+    hint.style.cssText = "font-size:12px; color:#8890a0; margin-top:6px;";
+    hint.innerHTML = `Мин. цена: <b style="color:#ffd700;">${minPrice} ⭐</b> (старт ${c.stars} ⭐ + 2%)<br>Вы получите на баланс: <b id="sell-net-preview" style="color:#4cc9f0;">${Math.floor(minPrice * 0.9)} ⭐</b>`;
+
+    const inp = document.createElement('input');
+    inp.className = "inp";
+    inp.type = "number";
+    inp.min = minPrice;
+    inp.value = minPrice;
+    inp.placeholder = "Цена в Stars (от " + minPrice + ")";
+    inp.style.cssText = "width:100%; margin:12px 0;";
+    inp.oninput = () => {
+        const val = parseInt(inp.value) || 0;
+        const net = Math.floor(val * (1 - MARKET_FEE));
+        const prev = document.getElementById('sell-net-preview');
+        if (prev) prev.innerText = net + " ⭐";
+    };
+
+    const btn = document.createElement('button');
+    btn.className = "btn btn-stars";
+    btn.style.width = "100%";
+    btn.innerText = "Подтвердить продажу";
+    btn.onclick = () => {
+        const price = parseInt(inp.value);
+        if (!price || price < minPrice) {
+            tg.showAlert(`Минимальная цена для этой карты: ${minPrice} ⭐ (изначальная ${c.stars} ⭐ + 2%)`);
+            return;
+        }
+        const idx = myInventory.findIndex(x => x.uid === uid);
+        if (idx !== -1) myInventory.splice(idx, 1);
+        marketListings.push({
+            uid: "lot_" + Date.now(),
+            cardId: item.cardId,
+            num: item.num,
+            bg: item.bg,
+            price: price,
+            currency: 'stars',
+            seller: (user.first_name || "Агент"),
+            sellerId: user.id || 0
+        });
+        closeModal();
+        renderMyCards();
+        renderMarket();
+        tg.showAlert(`Лот выставлен за ${price} ⭐! После покупки вы получите ${Math.floor(price * 0.9)} ⭐ (комиссия 10%).`);
+    };
+
+    box.append(h, hint, inp, btn);
+}
+
 }
 function openGiftModal(uid) {
 const box = document.getElementById('modal-content');
@@ -1158,8 +1312,44 @@ if (unboxStage) {
     unboxStage.addEventListener('mouseleave', () => { unboxStage.style.transform = ''; });
 }
 
+
+
+let lockedState = JSON.parse(localStorage.getItem('shgsh_locked_cards') || 'null');
+if (lockedState) {
+    CARDS.forEach(c => { if (lockedState[c.id] !== undefined) c.locked = lockedState[c.id]; });
+}
+
+function renderOwnerDrops() {
+    const box = document.getElementById('owner-drops-list');
+    if (!box) return;
+    box.innerHTML = '';
+    CARDS.forEach(c => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.05);padding:6px 10px;border-radius:8px;font-size:11px;';
+        row.innerHTML = `
+            <span><b>#${String(c.id).padStart(2,'0')}</b> ${c.name} (${c.left}/${c.supply})</span>
+            <button onclick="toggleCardDrop(${c.id})" style="border:none;border-radius:6px;padding:4px 8px;font-weight:700;cursor:pointer;background:${c.locked ? '#2ea6ff' : '#ff4d6d'};color:#fff;">
+                ${c.locked ? '🚀 Открыть' : '🔒 Скрыть'}
+            </button>
+        `;
+        box.appendChild(row);
+    });
+}
+
+function toggleCardDrop(id) {
+    const card = CARDS.find(x => x.id === id);
+    if (!card) return;
+    card.locked = !card.locked;
+    const map = {};
+    CARDS.forEach(x => { map[x.id] = !!x.locked; });
+    localStorage.setItem('shgsh_locked_cards', JSON.stringify(map));
+    renderOwnerDrops();
+    renderShop('Все');
+}
 renderShop('Все');
 renderMyCards();
+renderOwnerDrops();
+renderMarket();
 </script>
 <div id="unbox-flash"></div>
 <div id="unbox-overlay">
