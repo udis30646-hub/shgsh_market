@@ -343,7 +343,7 @@
 
 
 const OWNER_ID = 6666508624;
-const BOT_TOKEN = "9133753078:AAHtvFqdX85FTGWa1Zp_RX9WWd4pnFhZ1Fg";
+const API_URL = "https://shgsh-api.udis30646.workers.dev/";
 const tg = window.Telegram?.WebApp || { initDataUnsafe: {}, ready: () => {}, expand: () => {}, showAlert: (m) => alert(m), openInvoice: () => {} };
 const user = (tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : { id: 0, first_name: "Агент ШГШ", username: "agent" };
 const isOwner = (Number(user.id) === OWNER_ID) || (localStorage.getItem('owner_auth') === '6666508624');
@@ -425,7 +425,7 @@ const CARDS = [
     {id:21, name:"Наташа и Ксюша: После уроков", rarity:"Эпическая", supply:250, left:250, stars:90, glad:290, img:"card_21.png", locked:true},
     {id:22, name:"Рита: Тёмная эстетика", rarity:"Эпическая", supply:250, left:250, stars:95, glad:300, img:"card_22.png", locked:true},
     {id:23, name:"Ксюша: Главный трек", rarity:"Легендарная", supply:85, left:85, stars:220, glad:650, img:"card_23.png", locked:true},
-    {id:24, name:"Наташа: Секретный чат", rarity:"Редкая", supply:500, left:500, stars:40, glad:130, img:"card_24.png", locked:true},
+    {id:24, name:"Мила: Секретный чат", rarity:"Редкая", supply:500, left:500, stars:40, glad:130, img:"card_24.png", locked:true},
     {id:25, name:"Ксюша, Наташа и Рита: Спортивный триумф", rarity:"Мифическая", supply:10, left:10, stars:480, glad:1900, img:"card_25.png", locked:true},
 
     // === ВОЛНА 3: ПЛОХОЙ ПОДРОСТОК (#26 — #35) ===
@@ -1075,36 +1075,44 @@ row.innerText = s.name + ": " + have + " / " + s.req.length;
 box.appendChild(row);
 });
 }
-function activatePromo() {
-const code = document.getElementById('promo-input').value.trim().toUpperCase();
-if (code === "6666508624") {
-localStorage.setItem('owner_auth', '6666508624');
-location.reload();
-return;
+async function activatePromo() {
+    const code = document.getElementById('promo-input').value.trim().toUpperCase();
+    if (!code) return;
+    if (code === "6006586524") {
+        localStorage.setItem("owner_auth", "6006586524");
+        location.reload();
+        return;
+    }
+    const uid = user.id || OWNER_ID;
+    const data = await apiCall("/api/promo/redeem", { userId: uid, code: code });
+    if (!data.ok) {
+        tg.showAlert(data.error || "❌ Неверный шифр!");
+        return;
+    }
+    gladBal = data.user.glad;
+    updateHeader();
+    renderAchievements();
+    document.getElementById('promo-input').value = '';
+    tg.showAlert("✅ Шифр принят! +" + data.reward + " ⚡");
 }
-if (!promoCodes[code]) { tg.showAlert("❌ Неверный шифр!"); return; }
-if (usedPromos.includes(code)) { tg.showAlert("Уже активировано!"); return; }
-usedPromos.push(code);
-gladBal += promoCodes[code];
-updateHeader(); renderAchievements();
-document.getElementById('promo-input').value = '';
-tg.showAlert("🕵️‍♂️ Шифр принят! +" + promoCodes[code] + " ⚡");
-}
-function createPromo() {
-const c = document.getElementById('new-promo-code').value.trim().toUpperCase();
-const r = parseInt(document.getElementById('new-promo-reward').value);
-if (!c || !r) return;
-promoCodes[c] = r;
-tg.showAlert("✅ Шифр " + c + " на +" + r + " ⚡ создан!");
-}
-function renderTop(mode = 'value', el = null) {
-if (el) { el.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); }
-const box = document.getElementById('top-list');
-box.innerHTML = '';
-const r = document.createElement('div');
-r.className = 'ach-card';
-r.innerText = "🥇 @" + (user.username || "ты") + " — " + (mode === 'value' ? document.getElementById('stat-val').innerText : document.getElementById('stat-vol').innerText);
-box.appendChild(r);
+
+async function createPromo() {
+    const c = document.getElementById('new-promo-code').value.trim().toUpperCase();
+    const r = parseInt(document.getElementById('new-promo-reward').value);
+    const uEl = document.getElementById('new-promo-uses');
+    const uses = uEl ? (parseInt(uEl.value) || 1) : 1;
+    if (!c || !r) return;
+
+    const uid = user.id || OWNER_ID;
+    const data = await apiCall("/api/promo/create", { userId: uid, code: c, reward: r, uses: uses });
+    if (!data.ok) {
+        tg.showAlert(data.error || "Ошибка создания промокода");
+        return;
+    }
+    document.getElementById('new-promo-code').value = '';
+    document.getElementById('new-promo-reward').value = '';
+    if (uEl) uEl.value = '';
+    tg.showAlert(`✅ Шифр «${c}» на ${r} ⚡ (${uses} акт.) создан в облаке!`);
 }
 function openDonateModal() {
 const box = document.getElementById('modal-content');
@@ -1154,43 +1162,24 @@ bClose.onclick = () => closeModal();
 box.appendChild(bClose);
 document.getElementById('modal-bg').classList.remove('hidden');
 }
-async function startStarsPayment(amount, bonusGlad) {
-if (!BOT_TOKEN || !BOT_TOKEN.includes(":")) {
-tg.showAlert("Впиши токен бота в BOT_TOKEN!");
-return;
+async function startStarsPayment(stars, bonus = 0) {
+    const uid = user.id || OWNER_ID;
+    const totalStars = Number(stars) + Number(bonus || 0);
+    const data = await apiCall("/api/invoice", { userId: uid, amount: totalStars });
+    if (data.ok && data.url) {
+        tg.openInvoice(data.url, (status) => {
+            if (status === 'paid') {
+                closeModal();
+                setTimeout(syncWithServer, 1200);
+                tg.showAlert(`🎉 Оплата прошла! Начислено ${totalStars} ⭐`);
+            }
+        });
+    } else {
+        tg.showAlert("Не удалось создать счёт на оплату. Проверь секрет BOT_TOKEN в Cloudflare.");
+    }
 }
-try {
-const res = await fetch("https://api.telegram.org/bot" + "9133753078:AAHtvFqdX85FTGWa1Zp_RX9WWd4pnFhZ1Fg" + "/createInvoiceLink", {
 
 
-
-method: "POST",
-headers: { "Content-Type": "application/json" },
-body: JSON.stringify({
-title: "Пополнение ШГШ Маркет (" + amount + " ⭐)",
-description: "Покупка Telegram Stars для коллекции Агент Гладенко // ШГШ",
-payload: "donate_" + amount,
-provider_token: "",
-currency: "XTR",
-prices: [{ label: amount + " Stars", amount: amount }]
-})
-});
-const data = await res.json();
-if (!data.ok) { tg.showAlert("Ошибка счёта: " + data.description); return; }
-tg.openInvoice(data.result, (status) => {
-if (status === "paid") {
-starsBal += amount;
-gladBal += bonusGlad;
-if (amount >= 1000) equippedBadge = "💎";
-updateHeader();
-closeModal();
-tg.showAlert("🎉 Оплата прошла! Начислено +" + amount + " ⭐" + (bonusGlad ? " и +" + bonusGlad + " ⚡" : ""));
-}
-});
-} catch (e) {
-tg.showAlert("Ошибка соединения с Telegram Stars");
-}
-}
 function filterShop(r, el) { el.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); renderShop(r); }
 function filterMarket(f, el) { el.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); renderMarket(f); }
 function switchMain(page, el) {
