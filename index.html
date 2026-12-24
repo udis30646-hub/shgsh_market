@@ -558,6 +558,162 @@ select.inp option, .market-controls select option { background: #140e24; color: 
 }
 .agents-pill b { color: #fff; }
 
+/* Лидерборд «Топ-10 Агентов ШГШ» (без backdrop-filter — лёгко для скролла) */
+#page-top { padding-bottom: 64px; }
+.lb-title { font-size: 16px; font-weight: 800; color: var(--text); text-align: center; letter-spacing: -0.2px; }
+.lb-sub { font-size: 11px; color: var(--text-dim); text-align: center; margin: 4px 0 14px; line-height: 1.4; }
+.lb-empty { text-align: center; color: var(--text-dim); font-size: 13px; padding: 24px 8px; }
+.podium { display: flex; align-items: flex-end; justify-content: center; gap: 8px; margin-bottom: 14px; }
+.podium-slot {
+  position: relative; flex: 1; min-width: 0; text-align: center; padding: 12px 6px 10px;
+  border-radius: 20px; background: linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.02)), rgba(20, 14, 38, 0.78);
+  border: 1.5px solid var(--glass-edge); box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+}
+.podium-slot.ph { visibility: hidden; }
+.podium-slot.gold { padding-top: 22px; padding-bottom: 16px; border-color: #fbbf24; box-shadow: 0 4px 16px rgba(251,191,36,0.3), inset 0 1px 0 rgba(255,255,255,0.28); }
+.podium-slot.silver { border-color: #cbd5e1; box-shadow: 0 4px 12px rgba(203,213,225,0.2), inset 0 1px 0 rgba(255,255,255,0.22); }
+.podium-slot.bronze { border-color: #d97706; box-shadow: 0 4px 12px rgba(217,119,6,0.25), inset 0 1px 0 rgba(255,255,255,0.2); }
+.podium-slot.me { outline: 2px solid var(--violet); outline-offset: 2px; }
+.podium-crown { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-size: 26px; filter: drop-shadow(0 2px 6px rgba(251,191,36,0.7)); }
+.podium-ava {
+  width: 44px; height: 44px; margin: 0 auto 4px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 18px; color: #fff; background: linear-gradient(145deg, rgba(168,85,247,0.5), rgba(99,102,241,0.3));
+  border: 1px solid var(--glass-edge-hi);
+}
+.podium-slot.gold .podium-ava { width: 54px; height: 54px; font-size: 22px; border-color: #fbbf24; }
+.podium-medal { font-size: 18px; line-height: 1.1; }
+.podium-name { font-size: 12px; font-weight: 800; color: var(--text); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.podium-card { font-size: 10px; color: var(--lavender); margin-top: 3px; line-height: 1.25; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.podium-score { font-size: 12px; font-weight: 800; color: #fff; margin-top: 5px; }
+.lb-row {
+  display: flex; align-items: center; gap: 10px; padding: 9px 10px; margin-bottom: 6px;
+  background: rgba(255,255,255,0.05); border: 0.5px solid var(--glass-edge); border-radius: 16px;
+}
+.lb-row.me { border-color: var(--violet); background: rgba(168,85,247,0.14); }
+.lb-rank { width: 30px; font-size: 13px; font-weight: 800; color: var(--lavender); }
+.lb-ava {
+  width: 34px; height: 34px; flex: 0 0 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 14px; color: #fff; background: linear-gradient(145deg, rgba(168,85,247,0.45), rgba(99,102,241,0.25));
+  border: 0.5px solid var(--glass-edge-hi);
+}
+.lb-info { flex: 1; min-width: 0; }
+.lb-name { font-size: 13px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-meta { font-size: 11px; color: var(--text-dim); }
+.lb-score { font-size: 13px; font-weight: 800; color: #fff; }
+.my-rank-bar {
+  position: fixed; left: 12px; right: 12px; z-index: 999;
+  bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  padding: 10px 14px; border-radius: 18px; text-align: center;
+  font-size: 12px; font-weight: 700; line-height: 1.35; color: #fff;
+  background: linear-gradient(135deg, rgba(168,85,247,0.55), rgba(99,102,241,0.42)), rgba(18, 12, 34, 0.9);
+  border: 0.5px solid rgba(221,214,254,0.55);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.35);
+}
+
+/* Тематические кейсы в верхней части «Архива» (без backdrop-filter для плавного скролла) */
+.cases-wrap { padding: 12px 16px 2px; position: relative; z-index: 2; }
+.cases-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.cases-head-title { font-size: 14px; font-weight: 800; color: var(--text); letter-spacing: -0.2px; }
+.cases-head-sub { font-size: 11px; color: var(--lavender); }
+.cases-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.case-card {
+  position: relative; border-radius: 20px; padding: 12px 11px 11px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  background: linear-gradient(155deg, rgba(168,85,247,0.16), rgba(99,102,241,0.06) 50%, rgba(16,11,30,0.86)), rgba(18,12,34,0.82);
+  border: 0.5px solid rgba(196,181,253,0.28);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+.case-card.case-locked { opacity: 0.62; filter: grayscale(0.25); }
+.case-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.case-icon { font-size: 26px; line-height: 1; }
+.case-range {
+  font-size: 9.5px; font-weight: 800; color: var(--lavender);
+  background: rgba(10,8,20,0.65); border: 0.5px solid rgba(196,181,253,0.3);
+  border-radius: 8px; padding: 3px 7px;
+}
+.case-name { font-size: 13px; font-weight: 800; color: var(--text); line-height: 1.2; }
+.case-sub { font-size: 10.5px; color: var(--text-dim); margin-top: 2px; }
+.case-odds-btn {
+  width: 100%; border: 0.5px solid rgba(196,181,253,0.28); border-radius: 10px;
+  background: rgba(255,255,255,0.05); color: var(--lavender);
+  font-size: 11px; font-weight: 700; padding: 6px 8px; cursor: pointer;
+}
+.case-odds-btn:active { transform: scale(0.95); }
+
+/* Секретный артефакт: золотая неоновая рамка и засекреченный блок в шансах */
+.secret-card-glow {
+  border: 1.5px solid #fbbf24 !important;
+  box-shadow: 0 4px 16px rgba(251,191,36,0.45), inset 0 1px 0 rgba(254,240,138,0.5) !important;
+}
+.secret-odds-box {
+  margin: 10px 0; padding: 12px; border-radius: 16px; text-align: center;
+  background: linear-gradient(135deg, rgba(7,8,18,0.92), rgba(13,59,56,0.55) 55%, rgba(180,138,44,0.35));
+  border: 1px solid rgba(251,191,36,0.65);
+  box-shadow: 0 0 18px rgba(251,191,36,0.25), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+.secret-silhouette {
+  width: 68px; height: 68px; margin: 0 auto 8px; border-radius: 18px;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle, rgba(251,191,36,0.22), rgba(5,6,14,0.95) 70%);
+  border: 1px solid rgba(251,191,36,0.6);
+  font-size: 26px; font-weight: 900; color: #fde047; letter-spacing: 2px;
+  animation: secretPulse 1.6s ease-in-out infinite;
+}
+@keyframes secretPulse {
+  0%, 100% { transform: scale(1); text-shadow: 0 0 8px rgba(253,224,71,0.5); }
+  50% { transform: scale(1.06); text-shadow: 0 0 20px rgba(253,224,71,1); }
+}
+.odds-table { width: 100%; margin: 10px 0; display: flex; flex-direction: column; gap: 5px; text-align: left; }
+.odds-row {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 12px; padding: 6px 10px; border-radius: 10px;
+  background: rgba(255,255,255,0.05); border: 0.5px solid var(--glass-edge);
+}
+.case-cards-list {
+  max-height: 170px; overflow-y: auto; text-align: left;
+  display: flex; flex-direction: column; gap: 5px; margin: 8px 0 12px;
+}
+.case-card-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  font-size: 11.5px; padding: 6px 9px; border-radius: 10px;
+  background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.09);
+}
+
+/* Оверлей анимации вскрытия кейса + эффект взлома архива */
+#case-anim-overlay {
+  position: fixed; inset: 0; z-index: 9997;
+  background: rgba(5, 3, 12, 0.88);
+  backdrop-filter: blur(11px) saturate(140%); -webkit-backdrop-filter: blur(11px) saturate(140%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  padding: 20px; text-align: center;
+}
+.case-envelope {
+  width: 150px; height: 118px; border-radius: 20px; position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  background: linear-gradient(145deg, rgba(168,85,247,0.35), rgba(22,15,42,0.95));
+  border: 1.5px solid rgba(221,214,254,0.65);
+  box-shadow: 0 0 36px rgba(168,85,247,0.55), inset 0 1px 0 rgba(255,255,255,0.35);
+  animation: envShake 0.26s ease-in-out infinite;
+}
+.case-envelope .env-seal { font-size: 40px; }
+.case-envelope .env-stamp { font-size: 10px; font-weight: 900; letter-spacing: 1.5px; color: var(--lavender); }
+@keyframes envShake {
+  0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  25% { transform: translate(-4px, 2px) rotate(-3deg) scale(1.03); }
+  50% { transform: translate(4px, -2px) rotate(3deg) scale(1.05); }
+  75% { transform: translate(-3px, -1px) rotate(-2deg) scale(1.02); }
+}
+#case-anim-overlay.hack-mode {
+  background: radial-gradient(circle, rgba(251,191,36,0.28), rgba(6,16,18,0.96) 70%);
+}
+#case-anim-overlay.hack-mode .case-envelope {
+  border-color: #fde047;
+  background: linear-gradient(135deg, #070812, #0d3b38 50%, #b48a2c);
+  box-shadow: 0 0 55px rgba(253,224,71,0.85);
+}
+.case-anim-label { font-size: 16px; font-weight: 800; color: #fff; letter-spacing: 0.4px; }
+.case-anim-sub { font-size: 12px; color: var(--lavender); }
+
 /* Маркет: панель фильтров и плашка флора */
 .floor-hint {
   font-size: 12px; color: #ddd6fe; line-height: 1.4;
@@ -633,6 +789,13 @@ select.inp option, .market-controls select option { background: #140e24; color: 
 </div>
 
 <div id="page-shop">
+   <div class="cases-wrap">
+     <div class="cases-head">
+       <span class="cases-head-title">💼 Тематические кейсы</span>
+       <span class="cases-head-sub">Реальные номера из тиража</span>
+     </div>
+     <div class="cases-grid" id="cases-grid"></div>
+   </div>
    <div class="tabs">
     <div class="tab active" onclick="filterShop('Все', this)">Все</div>
     <div class="tab" onclick="filterShop('Редкая', this)">Редкие</div>
@@ -655,7 +818,7 @@ select.inp option, .market-controls select option { background: #140e24; color: 
 
 <div id="page-top" class="hidden">
   <div class="tabs">
-    <div class="tab active" onclick="renderTop('value', this)">💎 Сейф коллекции</div>
+    <div class="tab active" onclick="renderTop('value', this)">👑 Топ-10 агентов</div>
     <div class="tab" onclick="renderTop('volume', this)">🔥 Оборот</div>
   </div>
   <div class="agents-pill hidden" id="agents-pill-top">👥 Агентов: <b class="agents-count-val">—</b></div>
@@ -709,6 +872,15 @@ select.inp option, .market-controls select option { background: #140e24; color: 
 
 <div class="modal-bg hidden" id="modal-bg" onclick="closeModal(event)">
   <div class="modal-card" id="modal-content" onclick="event.stopPropagation()"></div>
+</div>
+
+<div id="case-anim-overlay" class="hidden">
+  <div class="case-envelope">
+    <div class="env-seal" id="case-anim-icon">📩</div>
+    <div class="env-stamp" id="case-anim-stamp">АРХИВ ШГШ</div>
+  </div>
+  <div class="case-anim-label" id="case-anim-label">Вскрываем сейф...</div>
+  <div class="case-anim-sub" id="case-anim-sub">Проверяем серийный номер и фон</div>
 </div>
 
 <div id="unbox-flash"></div>
@@ -833,6 +1005,74 @@ const CARDS = [
     {id:40, name:"Агент Гладенко: Легенда ШГШ", rarity:"Мифическая", supply:5, left:5, stars:600, glad:2500, img:"card_40.png", locked:true}
 ];
 
+const SECRET_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
+  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 320'>" +
+  "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#fde047'/><stop offset='50%' stop-color='#10b981'/><stop offset='100%' stop-color='#f59e0b'/></linearGradient></defs>" +
+  "<circle cx='160' cy='160' r='134' fill='none' stroke='url(#g)' stroke-width='4' stroke-dasharray='10 8' opacity='0.75'/>" +
+  "<rect x='76' y='76' width='168' height='168' rx='28' fill='#090b16' stroke='url(#g)' stroke-width='6'/>" +
+  "<text x='160' y='152' text-anchor='middle' fill='#fde047' font-family='sans-serif' font-weight='900' font-size='54'>X</text>" +
+  "<text x='160' y='198' text-anchor='middle' fill='#a7f3d0' font-family='sans-serif' font-weight='800' font-size='16' letter-spacing='3'>PROTOCOL X</text>" +
+  "<text x='160' y='224' text-anchor='middle' fill='#fde68a' font-family='sans-serif' font-weight='700' font-size='12'>ЧЁРНЫЙ ЯЩИК ШГШ</text>" +
+  "</svg>"
+);
+
+const SECRET_CARD = {
+    id: 999,
+    name: "Протокол Х: Чёрный ящик ШГШ",
+    rarity: "Секретный",
+    supply: 9999,
+    left: 9999,
+    stars: 0,
+    glad: 2500,
+    img: SECRET_SVG,
+    isSecret: true
+};
+
+const CASES = [
+    {
+        id: "school", icon: "🎒", name: "Школьный архив", range: [1, 16], stars: 69, glad: 240, hasSecret: true,
+        odds: [
+            { rarity: "Редкая", pct: "87.497%" },
+            { rarity: "Эпическая", pct: "10.5%" },
+            { rarity: "Легендарная", pct: "1.8%" },
+            { rarity: "Мифическая", pct: "0.2%" },
+            { rarity: "Секретный", pct: "0.003%" }
+        ]
+    },
+    {
+        id: "sport", icon: "⚡", name: "Спорт-режим", range: [17, 25], stars: 99, glad: 340,
+        odds: [
+            { rarity: "Редкая", pct: "68.0%" },
+            { rarity: "Эпическая", pct: "24.0%" },
+            { rarity: "Легендарная", pct: "7.0%" },
+            { rarity: "Мифическая", pct: "1.0%" }
+        ]
+    },
+    {
+        id: "rebel", icon: "🌙", name: "Ночной бунт", range: [26, 35], stars: 149, glad: 490,
+        odds: [
+            { rarity: "Редкая", pct: "55.0%" },
+            { rarity: "Эпическая", pct: "32.0%" },
+            { rarity: "Легендарная", pct: "11.0%" },
+            { rarity: "Мифическая", pct: "2.0%" }
+        ]
+    },
+    {
+        id: "safe", icon: "🔐", name: "Сейф Гладенко", range: [36, 40], stars: 399, glad: null,
+        odds: [
+            { rarity: "Редкая", pct: "65.0%" },
+            { rarity: "Эпическая", pct: "23.0%" },
+            { rarity: "Легендарная", pct: "9.0%" },
+            { rarity: "Мифическая", pct: "3.0%" }
+        ]
+    }
+];
+
+function getCardMeta(cardId) {
+    if (Number(cardId) === SECRET_CARD.id) return SECRET_CARD;
+    return CARDS.find(x => x.id === Number(cardId));
+}
+
 let myInventory = [];
 let showcaseIds = [];
 let marketListings = [];
@@ -863,13 +1103,14 @@ document.getElementById('my-count').innerText = myInventory.length;
 document.getElementById('equipped-badge').innerText = equippedBadge;
 let totalVal = myInventory.reduce((acc, item) => {
 if (item.isOwnerDemo) return acc;
-const c = CARDS.find(x => x.id === item.cardId);
-return acc + c.stars;
+const c = getCardMeta(item.cardId);
+return acc + (c ? c.stars : 0);
 }, 0);
 document.getElementById('stat-val').innerText = totalVal + " ⭐";
 document.getElementById('stat-vol').innerText = tradeVolume + " ⭐";
 }
-function serialText(num, supply) {
+function serialText(num, supply, isSecret = false) {
+if (isSecret) return "АРТЕФАКТ #" + num;
 const s = String(num).padStart(3, '0');
 if (num === 1) return "👑 #" + s;
 if (num <= 3 || num === supply) return "💎 #" + s;
@@ -978,6 +1219,221 @@ return card;
 }
 const RARITY_ORDER = { "Редкая": 1, "Эпическая": 2, "Легендарная": 3, "Мифическая": 4 };
 
+function renderCases() {
+    const grid = document.getElementById('cases-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    CASES.forEach(cs => {
+        const cards = CARDS.filter(c => c.id >= cs.range[0] && c.id <= cs.range[1]);
+        const unlocked = cards.filter(c => !c.locked);
+        const isLocked = unlocked.length === 0;
+        const leftSum = unlocked.reduce((a, c) => a + (c.left || 0), 0);
+
+        const el = document.createElement('div');
+        el.className = 'case-card' + (isLocked ? ' case-locked' : '');
+
+        const top = document.createElement('div');
+        top.className = 'case-top';
+        top.innerHTML = `<span class="case-icon">${cs.icon}</span><span class="case-range">#${cs.range[0]}–#${cs.range[1]}</span>`;
+
+        const info = document.createElement('div');
+        info.innerHTML = `<div class="case-name">${cs.name}</div><div class="case-sub">${isLocked ? '🔒 Ждёт открытия дропа' : (cs.hasSecret ? '✨ Есть секрет 0.003%' : 'Остаток: ' + leftSum + ' шт.')}</div>`;
+
+        const oddsBtn = document.createElement('button');
+        oddsBtn.type = 'button';
+        oddsBtn.className = 'case-odds-btn';
+        oddsBtn.innerText = 'ℹ️ Шансы и состав';
+        oddsBtn.onclick = () => openCaseOddsModal(cs.id);
+
+        const row = document.createElement('div');
+        row.className = 'btn-row';
+        if (isLocked) {
+            const bLock = document.createElement('button');
+            bLock.className = 'btn btn-outline';
+            bLock.disabled = true;
+            bLock.innerText = '🔒 Закрыт';
+            row.appendChild(bLock);
+        } else {
+            const bStars = document.createElement('button');
+            bStars.className = 'btn btn-stars';
+            bStars.innerText = cs.stars + ' ⭐';
+            bStars.onclick = () => confirmCaseOpen(cs.id, 'stars');
+            row.appendChild(bStars);
+            if (cs.glad) {
+                const bGlad = document.createElement('button');
+                bGlad.className = 'btn btn-glad';
+                bGlad.innerText = cs.glad + ' ⚡';
+                bGlad.onclick = () => confirmCaseOpen(cs.id, 'glad');
+                row.appendChild(bGlad);
+            }
+        }
+        el.append(top, info, oddsBtn, row);
+        grid.appendChild(el);
+    });
+}
+
+function openCaseOddsModal(caseId) {
+    const cs = CASES.find(x => x.id === caseId);
+    if (!cs) return;
+    const cards = CARDS.filter(c => c.id >= cs.range[0] && c.id <= cs.range[1]);
+    const box = document.getElementById('modal-content');
+    box.innerHTML = '';
+
+    const h = document.createElement('h3');
+    h.innerText = `${cs.icon} ${cs.name}`;
+    const sub = document.createElement('p');
+    sub.style.cssText = 'font-size:12px; margin:6px 0 8px;';
+    sub.innerText = `Коллекция #${cs.range[0]}–#${cs.range[1]} • Реальные номера из тиража`;
+
+    const tbl = document.createElement('div');
+    tbl.className = 'odds-table';
+    cs.odds.filter(o => o.rarity !== 'Секретный').forEach(o => {
+        const r = document.createElement('div');
+        r.className = 'odds-row';
+        r.innerHTML = `<span>${o.rarity}</span><b>${o.pct}</b>`;
+        tbl.appendChild(r);
+    });
+
+    box.append(h, sub, tbl);
+
+    if (cs.hasSecret) {
+        const sec = document.createElement('div');
+        sec.className = 'secret-odds-box';
+        sec.innerHTML = `<div class="secret-silhouette">???</div><div style="font-size:11.5px;font-weight:800;color:#fde047;">ЗАСЕКРЕЧЕНО • Шанс 0.003% • Обмен в Банке ШГШ на 2500 ⚡</div>`;
+        box.appendChild(sec);
+    }
+
+    const listTitle = document.createElement('div');
+    listTitle.style.cssText = 'font-size:12px;font-weight:700;text-align:left;color:var(--lavender);margin-top:6px;';
+    listTitle.innerText = `Состав кейса (${cards.length} карт):`;
+    const list = document.createElement('div');
+    list.className = 'case-cards-list';
+    cards.forEach(c => {
+        const r = document.createElement('div');
+        r.className = 'case-card-row';
+        r.innerHTML = `<span>#${String(c.id).padStart(2,'0')} ${c.name}</span><span style="color:var(--lavender);flex-shrink:0;">${c.rarity} (${c.left}/${c.supply})</span>`;
+        list.appendChild(r);
+    });
+
+    const bClose = document.createElement('button');
+    bClose.className = 'btn btn-outline';
+    bClose.style.width = '100%';
+    bClose.innerText = 'Закрыть';
+    bClose.onclick = () => closeModal();
+
+    box.append(listTitle, list, bClose);
+    document.getElementById('modal-bg').classList.remove('hidden');
+}
+
+function confirmCaseOpen(caseId, curr) {
+    const cs = CASES.find(x => x.id === caseId);
+    if (!cs) return;
+    const priceStr = curr === 'stars' ? cs.stars + ' ⭐' : cs.glad + ' ⚡';
+    const box = document.getElementById('modal-content');
+    box.innerHTML = '';
+    const h = document.createElement('h3');
+    h.innerText = `${cs.icon} Открыть «${cs.name}»`;
+    const p = document.createElement('p');
+    p.style.cssText = 'font-size:13px; margin:10px 0 18px;';
+    p.innerText = `Вскрыть кейс за ${priceStr}? Выпадет случайная карта коллекции #${cs.range[0]}–#${cs.range[1]} с реальным номером и фоном.`;
+    const row = document.createElement('div');
+    row.className = 'btn-row';
+    const bCancel = document.createElement('button');
+    bCancel.className = 'btn btn-outline';
+    bCancel.innerText = 'Отмена';
+    bCancel.onclick = () => closeModal();
+    const bOk = document.createElement('button');
+    bOk.className = 'btn btn-stars';
+    bOk.innerText = 'Вскрыть';
+    bOk.onclick = () => executeCaseOpen(caseId, curr);
+    row.append(bCancel, bOk);
+    box.append(h, p, row);
+    document.getElementById('modal-bg').classList.remove('hidden');
+}
+
+async function executeCaseOpen(caseId, curr) {
+    closeModal();
+    const animOv = document.getElementById('case-anim-overlay');
+    const animIcon = document.getElementById('case-anim-icon');
+    const animStamp = document.getElementById('case-anim-stamp');
+    const animLabel = document.getElementById('case-anim-label');
+    const animSub = document.getElementById('case-anim-sub');
+
+    animOv.classList.remove('hidden', 'hack-mode');
+    animIcon.innerText = '📩';
+    animStamp.innerText = 'АРХИВ ШГШ';
+    animLabel.innerText = 'Вскрываем сейф...';
+    animSub.innerText = 'Проверяем серийный номер и фон';
+    if (window.Telegram?.WebApp?.HapticFeedback) {
+        window.Telegram.WebApp.HapticFeedback.impactOccurred('medium');
+    }
+
+    const uid = user.id || OWNER_ID;
+    const wait = (ms) => new Promise(r => setTimeout(r, ms));
+    const [data] = await Promise.all([
+        apiCall("/api/case/open", { userId: uid, caseId: caseId, currency: curr }),
+        wait(1500)
+    ]);
+
+    if (!data.ok) {
+        animOv.classList.add('hidden');
+        tg.showAlert(data.error || "Ошибка открытия кейса");
+        return;
+    }
+
+    if (data.isSecret) {
+        animOv.classList.add('hack-mode');
+        animIcon.innerText = '⚠️';
+        animStamp.innerText = 'ПРОТОКОЛ Х';
+        animLabel.innerText = 'ВЗЛОМ АРХИВА // ДОСТУП ПОЛУЧЕН!';
+        animSub.innerText = 'Обнаружен засекреченный артефакт 0.003%';
+        if (window.Telegram?.WebApp?.HapticFeedback) {
+            window.Telegram.WebApp.HapticFeedback.impactOccurred('heavy');
+        }
+        await wait(1000);
+    }
+
+    animOv.classList.add('hidden');
+    animOv.classList.remove('hack-mode');
+
+    starsBal = data.user.stars;
+    gladBal = data.user.glad;
+    myInventory = (data.user.inventory || []).map(normalizeItem);
+    const meta = getCardMeta(data.item.cardId);
+    if (meta && !meta.isSecret && typeof data.left === 'number') meta.left = data.left;
+
+    updateHeader();
+    renderCases();
+    renderShop('Все');
+    renderMyCards();
+    renderOwnerDrops();
+    applyBoard(data);
+
+    const title = data.isSecret ? "🛸 ПРОТОКОЛ Х: СЕКРЕТНЫЙ АРТЕФАКТ!" : "🎉 ВЫПАЛО ИЗ КЕЙСА!";
+    triggerEpicUnbox(meta, data.item.bg, data.item.num, title, data.item.uid);
+}
+
+async function sellSecretToBank(uid) {
+    const msg = "Сдать «Протокол Х: Чёрный ящик ШГШ» в Банк ШГШ за 2500 ⚡? Карта будет сожжена навсегда!";
+    let ok;
+    if (typeof tg.showConfirm === 'function') ok = await new Promise(r => tg.showConfirm(msg, r));
+    else ok = confirm(msg);
+    if (!ok) return;
+
+    const data = await apiCall("/api/bank/sell", { userId: user.id || OWNER_ID, uid: uid });
+    if (!data.ok) {
+        tg.showAlert(data.error || "Ошибка обмена в Банке ШГШ");
+        return;
+    }
+    gladBal = data.user.glad;
+    myInventory = (data.user.inventory || []).map(normalizeItem);
+    closeModal();
+    updateHeader();
+    renderMyCards();
+    applyBoard(data);
+    tg.showAlert("⚡ Артефакт сдан в Банк ШГШ! Начислено +" + data.reward + " ⚡");
+}
+
 function renderShop(filter = 'Все') {
     const grid = document.getElementById('shop-grid');
     grid.innerHTML = '';
@@ -1043,8 +1499,10 @@ async function executeShopBuy(id, curr) {
     myInventory = (data.user.inventory || []).map(normalizeItem);
     const c = CARDS.find(x => x.id === id);
     if (c) c.left = data.left;
+    applyBoard(data);
 
     updateHeader();
+    renderCases();
     renderShop('Все');
     renderMyCards();
     renderOwnerDrops();
@@ -1240,6 +1698,7 @@ async function cancelMarketLot(lotUid) {
     updateHeader();
     renderMyCards();
     renderMarket();
+    applyBoard(data);
     tg.showAlert("↩️ Лот снят с продажи, карта вернулась в Досье.");
 }
 
@@ -1258,10 +1717,94 @@ async function buyMarketLot(lotUid) {
     renderMyCards();
     renderMarket();
     const c = CARDS.find(x => x.id === data.item.cardId);
+    applyBoard(data);
     if (c) triggerEpicUnbox(c, data.item.bg, data.item.num, "🎉 ЛОТ КУПЛЕН НА МАРКЕТЕ!", data.item.uid);
 }
 
+let leaderboardData = [];
+let myRankData = null;
+let topMode = 'value';
+
+function mk(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+}
+function initialOf(name) { return String(name || 'А').trim().charAt(0).toUpperCase() || 'А'; }
+function topCardText(e) {
+    if (!e.topCard) return '—';
+    const numStr = e.topCard.isSecret ? ('АРТЕФАКТ #' + e.topCard.num) : ('#' + String(e.topCard.num).padStart(3, '0'));
+    return e.topCard.name + ' ' + numStr + ' • ' + e.topCard.bgName;
+}
+function renderMyRankBar() {
+    const bar = document.getElementById('my-rank-bar');
+    if (!bar) return;
+    const r = myRankData;
+    if (!r) { bar.textContent = 'Считаем твоё место…'; return; }
+    if (r.inTop10) {
+        bar.textContent = 'Твоя позиция: #' + r.rank + ' место (' + r.score + ' очков) — ты в Топ-10! 🔥';
+    } else {
+        bar.textContent = 'Твоя позиция: ' + (r.rank ? '#' + r.rank + ' место' : 'вне рейтинга') + ' (' + r.score + ' очков) — до Топ-10 не хватает ' + r.toTop10 + ' очков';
+    }
+}
+function applyBoard(data) {
+    if (!data) return;
+    if (Array.isArray(data.leaderboard)) leaderboardData = data.leaderboard;
+    if (data.myRank) myRankData = data.myRank;
+    renderMyRankBar();
+    const pg = document.getElementById('page-top');
+    if (pg && !pg.classList.contains('hidden')) renderTop(topMode);
+}
 function renderTop(mode = 'value', btn) {
+    topMode = mode;
+    if (btn) {
+        btn.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+    }
+    const box = document.getElementById('top-list');
+    if (!box) return;
+    if (mode !== 'value') { renderTopLegacy(mode); return; }
+    box.innerHTML = '';
+    const board = leaderboardData || [];
+    const myId = Number(user.id || OWNER_ID);
+    box.append(mk('div', 'lb-title', '🏆 Топ-10 Агентов ШГШ'),
+        mk('div', 'lb-sub', 'Рейтинг влияния: редкость карт + бонусы за номера и фоны. Лоты на Маркете не считаются.'));
+    if (!board.length) {
+        box.appendChild(mk('div', 'lb-empty', 'Рейтинг пока пуст — выбей первую карту и займи пьедестал!'));
+        return;
+    }
+    const podium = mk('div', 'podium');
+    const medals = [
+        { medal: '🥇', cls: 'gold', crown: '👑' },
+        { medal: '🥈', cls: 'silver', crown: '' },
+        { medal: '🥉', cls: 'bronze', crown: '' }
+    ];
+    [1, 0, 2].forEach(i => {
+        const e = board[i];
+        if (!e) { podium.appendChild(mk('div', 'podium-slot ph')); return; }
+        const m = medals[i];
+        const slot = mk('div', 'podium-slot ' + m.cls + (Number(e.id) === myId ? ' me' : ''));
+        if (m.crown) slot.appendChild(mk('div', 'podium-crown', m.crown));
+        slot.append(
+            mk('div', 'podium-ava', initialOf(e.name)),
+            mk('div', 'podium-medal', m.medal),
+            mk('div', 'podium-name', e.name),
+            mk('div', 'podium-card', topCardText(e)),
+            mk('div', 'podium-score', e.score + ' очк.')
+        );
+        podium.appendChild(slot);
+    });
+    box.appendChild(podium);
+    board.slice(3, 10).forEach((e, k) => {
+        const row = mk('div', 'lb-row' + (Number(e.id) === myId ? ' me' : ''));
+        const info = mk('div', 'lb-info');
+        info.append(mk('div', 'lb-name', e.name), mk('div', 'lb-meta', '🃏 ' + e.cardsCount + ' карт'));
+        row.append(mk('div', 'lb-rank', '#' + (k + 4)), mk('div', 'lb-ava', initialOf(e.name)), info, mk('div', 'lb-score', e.score + ' очк.'));
+        box.appendChild(row);
+    });
+}
+function renderTopLegacy(mode = 'value', btn) {
     if (btn) {
         btn.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
         btn.classList.add('active');
@@ -1296,6 +1839,7 @@ async function syncWithServer() {
     myInventory = (data.user.inventory || []).map(normalizeItem);
     marketListings = (data.market || []).map(normalizeItem);
     if (data.user.tutorialDone) localStorage.setItem('shgsh_tutorial_done', '1');
+    applyBoard(data);
     if (typeof data.totalUsers === 'number') {
         document.querySelectorAll('.agents-count-val').forEach(el => { el.innerText = data.totalUsers; });
         document.querySelectorAll('.agents-pill').forEach(el => el.classList.remove('hidden'));
@@ -1309,6 +1853,7 @@ async function syncWithServer() {
     });
 
     updateHeader();
+    renderCases();
     renderShop('Все');
     renderMyCards();
     renderMarket();
@@ -1319,19 +1864,22 @@ function renderMyCards() {
 const grid = document.getElementById('my-cards-grid');
 grid.innerHTML = '';
 myInventory.forEach((item, idx) => {
-const c = CARDS.find(x => x.id === item.cardId);
+const c = getCardMeta(item.cardId);
+if (!c) return;
+const isSec = !!(item.isSecret || c.isSecret);
 const el = makeCardEl(
 item.bg.g,
-item.isOwnerDemo ? "👁️ ДЕМО" : item.bg.c + "%",
-serialText(item.num, c.supply),
+item.isOwnerDemo ? "👁️ ДЕМО" : (isSec ? "🛸 0.003%" : item.bg.c + "%"),
+serialText(item.num, c.supply, isSec),
 c.img,
-"CASE #" + c.id,
+isSec ? "ПРОТОКОЛ Х" : "CASE #" + c.id,
 c.name,
 "Фон: " + item.bg.n,
 null,
-item.isOwnerDemo,
+item.isOwnerDemo || isSec,
 idx >= 4
 );
+if (isSec) el.classList.add('secret-card-glow');
 el.onclick = () => openCardDetails(item.uid);
 enhanceLiveCard(el, c.rarity);
 grid.appendChild(el);
@@ -1340,22 +1888,34 @@ renderShowcase();
 }
 function openCardDetails(uid) {
 const item = myInventory.find(x => x.uid === uid);
-const c = CARDS.find(x => x.id === item.cardId);
+if (!item) return;
+const c = getCardMeta(item.cardId);
+if (!c) return;
+const isSec = !!(item.isSecret || c.isSecret);
 const box = document.getElementById('modal-content');
 box.innerHTML = '';
 const art = document.createElement('div');
-art.className = 'unbox-art';
+art.className = 'unbox-art' + (isSec ? ' secret-card-glow' : '');
 art.style.cssText = "background:" + item.bg.g + "; animation:none; width:165px; height:165px;";
 const img = document.createElement('img');
 attachSmartImg(img, null, c.img);
 art.appendChild(img);
 const title = document.createElement('h3');
-title.innerText = c.name + " (" + serialText(item.num, c.supply) + ")";
+title.innerText = c.name + " (" + serialText(item.num, c.supply, isSec) + ")";
 const info = document.createElement('p');
 info.style.cssText = "font-size:12px; color:#98989D; margin:8px 0 12px;";
-info.innerText = "Фон: " + item.bg.n + " (" + item.bg.c + "%) • Floor: " + c.stars + " ⭐";
+info.innerText = isSec
+  ? "Фон: " + item.bg.n + " (0.003%) • +1000 очков в рейтинге • Выкуп Банком: 2500 ⚡"
+  : "Фон: " + item.bg.n + " (" + item.bg.c + "%) • Floor: " + c.stars + " ⭐";
 box.append(art, title, info);
-if (item.isOwnerDemo) {
+if (isSec) {
+const bBank = document.createElement('button');
+bBank.className = 'btn btn-stars';
+bBank.style.cssText = "width:100%; margin-top:8px; background:linear-gradient(135deg,#f59e0b,#d97706);";
+bBank.innerText = "⚡ Сдать в Банк ШГШ за 2500 Глад-коинов";
+bBank.onclick = () => sellSecretToBank(uid);
+box.appendChild(bBank);
+} else if (item.isOwnerDemo) {
 const sel = document.createElement('select');
 sel.className = 'inp';
 sel.style.width = '100%';
@@ -1447,6 +2007,7 @@ marketListings = (data.market || []).map(normalizeItem);
 
         renderMyCards();
         renderMarket();
+        applyBoard(data);
         tg.showAlert(`✅ Лот выставлен за ${price} ⭐ в облако! После покупки вы получите ${Math.floor(price * 0.9)} ⭐.`);
     };
     const floorNow = getModelFloor(c.id);
@@ -1497,7 +2058,8 @@ const slot = document.createElement('div');
 slot.className = 'showcase-slot';
 const item = myInventory.find(x => x.uid === showcaseIds[i]);
 if (item) {
-const c = CARDS.find(x => x.id === item.cardId);
+const c = getCardMeta(item.cardId);
+if (!c) continue;
 slot.style.background = item.bg.g;
 slot.style.border = 'none';
 const img = document.createElement('img');
@@ -1668,7 +2230,9 @@ document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')
 el.classList.add('active');
 ['shop','market','top','profile'].forEach(p => document.getElementById('page-'+p).classList.toggle('hidden', p !== page));
 if (page === 'market') renderMarket();
-if (page === 'top') renderTop('value');
+if (page === 'top') renderTop(topMode);
+const rankBar = document.getElementById('my-rank-bar');
+if (rankBar) rankBar.classList.toggle('hidden', page !== 'top');
 if (page === 'profile') { renderMyCards(); renderAchievements(); renderSets(); }
 }
 function switchSubProfile(sub, el) {
@@ -1739,7 +2303,9 @@ function triggerEpicUnbox(card, bgObj, num, titleText = "✨ НОВАЯ КАРТ
     const stage = document.getElementById('unbox-card-stage');
     const flash = document.getElementById('unbox-flash');
 
-    const flashColor = card.rarity === 'Мифическая' ? '#ff3b5c' :
+    const isSec = !!(card && card.isSecret);
+    const flashColor = isSec ? '#fbbf24' :
+                       card.rarity === 'Мифическая' ? '#ff3b5c' :
                        card.rarity === 'Легендарная' ? '#ffd700' :
                        card.rarity === 'Эпическая' ? '#b5179e' : '#4cc9f0';
 
@@ -1748,11 +2314,14 @@ function triggerEpicUnbox(card, bgObj, num, titleText = "✨ НОВАЯ КАРТ
 
     document.getElementById('unbox-title').innerText = titleText;
     document.getElementById('unbox-img').src = card.img;
-    document.getElementById('unbox-name').innerText = `${card.name} (#${String(num).padStart(3, '0')})`;
+    document.getElementById('unbox-name').innerText = isSec
+        ? `${card.name} (АРТЕФАКТ #${num})`
+        : `${card.name} (#${String(num).padStart(3, '0')})`;
     const bgLabel = bgObj ? (bgObj.name || bgObj.n || (typeof bgObj === 'string' ? bgObj : 'Базовый')) : 'Базовый';
     const bgStyle = bgObj ? (bgObj.bg || bgObj.g) : null;
     document.getElementById('unbox-meta').innerText = `${card.rarity} • Фон: ${bgLabel}`;
     if (bgStyle) stage.style.background = bgStyle;
+    stage.classList.toggle('secret-card-glow', isSec);
 
     overlay.style.display = 'flex';
     stage.classList.remove('spinning');
@@ -1811,7 +2380,18 @@ function renderOwnerDrops() {
         btn.innerText = c.locked ? '🚀 Открыть' : '🔒 Скрыть';
         btn.onclick = () => toggleCardDrop(c.id);
 
-        row.append(info, btn);
+        const actions = document.createElement('div');
+        actions.style.cssText = 'display:flex;gap:6px;flex-shrink:0;';
+        if (!c.locked) {
+            const nb = document.createElement('button');
+            nb.type = 'button';
+            nb.style.cssText = 'border:none;border-radius:6px;padding:6px 10px;font-weight:700;cursor:pointer;background:#7c3aed;color:#fff;flex-shrink:0;';
+            nb.innerText = '📢 Оповестить';
+            nb.onclick = () => notifyDrop(c.id);
+            actions.appendChild(nb);
+        }
+        actions.appendChild(btn);
+        row.append(info, actions);
         box.appendChild(row);
     });
 }
@@ -2010,7 +2590,8 @@ async function buildBragCanvas(item, c) {
 async function shareCardBrag(uid, btnEl) {
     const item = myInventory.find(x => x.uid === uid);
     if (!item) return;
-    const c = CARDS.find(x => x.id === item.cardId);
+    const c = getCardMeta(item.cardId);
+    if (!c) return;
     if (btnEl) { btnEl.disabled = true; btnEl.innerText = "⏳ Готовлю картинку..."; }
     try {
         const cv = await buildBragCanvas(item, c);
@@ -2050,6 +2631,18 @@ async function apiCall(endpoint, payload) {
     }
 }
 
+async function notifyDrop(id) {
+    const card = CARDS.find(x => x.id === id);
+    const msg = "Разослать всем агентам уведомление о дропе «" + (card ? card.name : id) + "»?";
+    let ok;
+    if (typeof tg.showConfirm === 'function') ok = await new Promise(r => tg.showConfirm(msg, r));
+    else ok = confirm(msg);
+    if (!ok) return;
+    const data = await apiCall("/api/admin/notify-drop", { userId: user.id || OWNER_ID, cardId: id });
+    if (!data.ok) { tg.showAlert(data.error || "Не удалось запустить рассылку"); return; }
+    tg.showAlert("📢 Рассылка запущена! Получателей: " + data.recipients);
+}
+
 async function toggleCardDrop(id) {
     const uid = user.id || OWNER_ID;
     const data = await apiCall("/api/admin/drop", { userId: uid, cardId: id });
@@ -2060,12 +2653,14 @@ async function toggleCardDrop(id) {
     const card = CARDS.find(x => x.id === id);
     if (card) card.locked = data.locked;
     renderOwnerDrops();
+    renderCases();
     renderShop('Все');
     if (window.Telegram?.WebApp?.HapticFeedback) {
         window.Telegram.WebApp.HapticFeedback.impactOccurred('medium');
     }
 }
 
+renderCases();
 renderShop('Все');
 renderMyCards();
 renderOwnerDrops();
@@ -2073,6 +2668,8 @@ renderMarket();
 syncWithServer().finally(maybeShowTutorial);
 
 </script>
+
+<div id="my-rank-bar" class="my-rank-bar hidden">Считаем твоё место…</div>
 
 <div class="nav">
   <div class="nav-item active" onclick="switchMain('shop', this)">🗂️ Архив</div>
