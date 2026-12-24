@@ -481,10 +481,82 @@ select.inp option, .market-controls select option { background: #140e24; color: 
 .modal-card b[style*="ffd700"] { color: var(--lavender) !important; }
 .modal-card b[style*="4cc9f0"] { color: #a5b4fc !important; }
 .unbox-art { border: 0.5px solid var(--glass-edge-hi); box-shadow: 0 10px 26px rgba(139,92,246,0.3), inset 0 1px 0 rgba(255,255,255,0.3); }
-#tutorial-overlay { background: rgba(5, 3, 12, 0.64) !important; backdrop-filter: blur(11px) saturate(140%) !important; -webkit-backdrop-filter: blur(11px) saturate(140%) !important; animation: fadeIn 0.3s ease; }
-#tutorial-overlay p { color: var(--text) !important; }
-#tutorial-overlay .modal-card > div:nth-child(2) { color: var(--lavender) !important; }
-#tutorial-overlay .modal-card > div:first-child { filter: drop-shadow(0 0 16px rgba(168,85,247,0.7)); }
+#tutorial-overlay {
+  position: fixed; inset: 0; z-index: 10000;
+  background: rgba(5, 3, 12, 0.72) !important;
+  backdrop-filter: blur(11px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(11px) saturate(140%) !important;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+  padding: calc(16px + var(--sat)) 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  animation: fadeIn 0.28s ease;
+}
+.vn-stage {
+  width: 100%; max-width: 420px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.vn-bubble {
+  position: relative; width: 100%; text-align: left;
+  background: linear-gradient(160deg, rgba(255,255,255,0.11), rgba(255,255,255,0.03)), rgba(22, 15, 42, 0.84);
+  border: 0.5px solid var(--glass-edge-hi); border-radius: 26px; padding: 18px 18px 16px;
+  color: var(--text);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.28);
+  animation: sheetIn 0.35s var(--ease);
+}
+.vn-bubble::after {
+  content: ""; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%) rotate(45deg);
+  width: 16px; height: 16px; background: rgba(22, 15, 42, 0.92);
+  border-right: 0.5px solid var(--glass-edge-hi); border-bottom: 0.5px solid var(--glass-edge-hi);
+}
+.vn-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+.vn-name {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 800; color: #fff; letter-spacing: 0.2px;
+  background: linear-gradient(135deg, rgba(168,85,247,0.55), rgba(99,102,241,0.4));
+  border: 0.5px solid rgba(221,214,254,0.5); border-radius: 12px; padding: 4px 10px;
+}
+.vn-step {
+  font-size: 11px; font-weight: 700; color: var(--lavender);
+  background: rgba(255,255,255,0.07); border: 0.5px solid var(--glass-edge);
+  border-radius: 10px; padding: 3px 9px;
+}
+.vn-text {
+  font-size: 14px; line-height: 1.48; color: var(--text) !important;
+  min-height: 76px; margin-bottom: 14px;
+}
+.vn-char-wrap {
+  width: 100%; display: flex; justify-content: center; align-items: flex-end;
+  pointer-events: none; margin-top: 2px;
+  animation: vnSlideUp 0.48s var(--ease) both;
+}
+.vn-char-img {
+  max-height: min(34vh, 230px); max-width: 72%; width: auto; height: auto;
+  object-fit: contain; display: block;
+  filter: drop-shadow(0 10px 22px rgba(139, 92, 246, 0.35));
+}
+.vn-char-fallback {
+  width: 86px; height: 86px; border-radius: 50%; margin: 6px 0 8px;
+  display: none; align-items: center; justify-content: center; font-size: 42px;
+  background: linear-gradient(145deg, rgba(168,85,247,0.38), rgba(99,102,241,0.22));
+  border: 1px solid var(--glass-edge-hi);
+  box-shadow: 0 8px 24px rgba(139,92,246,0.45), inset 0 1px 0 rgba(255,255,255,0.35);
+}
+@keyframes vnSlideUp {
+  from { opacity: 0; transform: translateY(80px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (max-height: 640px) {
+  .vn-char-img { max-height: 24vh; }
+  .vn-text { min-height: 60px; font-size: 13px; }
+}
+.agents-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 700; color: var(--lavender);
+  background: linear-gradient(135deg, rgba(168,85,247,0.18), rgba(99,102,241,0.10));
+  border: 0.5px solid rgba(196,181,253,0.35); border-radius: 14px;
+  padding: 5px 11px; margin: 0 16px 8px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+}
+.agents-pill b { color: #fff; }
 
 /* Маркет: панель фильтров и плашка флора */
 .floor-hint {
@@ -586,10 +658,12 @@ select.inp option, .market-controls select option { background: #140e24; color: 
     <div class="tab active" onclick="renderTop('value', this)">💎 Сейф коллекции</div>
     <div class="tab" onclick="renderTop('volume', this)">🔥 Оборот</div>
   </div>
+  <div class="agents-pill hidden" id="agents-pill-top">👥 Агентов: <b class="agents-count-val">—</b></div>
   <div class="section-box" id="top-list"></div>
 </div>
 
 <div id="page-profile" class="hidden">
+  <div class="agents-pill hidden" id="agents-pill-profile" style="margin-top:12px;">👥 Агентов: <b class="agents-count-val">—</b></div>
   <div class="section-box">
     <div style="display:flex; justify-content:space-between; font-size:12px; color:#98989D;">
       <span>Оценка сейфа: <b style="color:#F5D061;" id="stat-val">0 ⭐</b></span>
@@ -1222,6 +1296,10 @@ async function syncWithServer() {
     myInventory = (data.user.inventory || []).map(normalizeItem);
     marketListings = (data.market || []).map(normalizeItem);
     if (data.user.tutorialDone) localStorage.setItem('shgsh_tutorial_done', '1');
+    if (typeof data.totalUsers === 'number') {
+        document.querySelectorAll('.agents-count-val').forEach(el => { el.innerText = data.totalUsers; });
+        document.querySelectorAll('.agents-pill').forEach(el => el.classList.remove('hidden'));
+    }
 
     CARDS.forEach(c => {
         if (data.stock[c.id]) {
@@ -1737,31 +1815,40 @@ function renderOwnerDrops() {
         box.appendChild(row);
     });
 }
-// === ТУТОРИАЛ АГЕНТА ГЛАДЕНКО (показывается один раз) ===
+// === ТУТОРИАЛ С ДИРЕКТОРОМ (визуальная новелла, показывается один раз) ===
 const TUTORIAL_LINES = [
-    "Добро пожаловать в ШГШ Маркет, новичок. Я — Агент Гладенко. В «Архиве» ты распаковываешь дела: фон и серийный номер выпадают случайно.",
-    "Чем меньше номер и реже фон — тем дороже карта. Номера #001–#010 помечены 🔥 ТОП НОМЕР. Свои карты ищи в «Досье».",
-    "На «Маркете» можно продавать и покупать карты у других агентов (комиссия 10%). Передумал — сними лот с продажи. Удачной охоты!"
+    "Добро пожаловать в ШГШ Маркет! Я — Директор. В «Архиве» ты распаковываешь дела героев: фон и серийный номер выпадают случайно.",
+    "Чем меньше номер и реже фон — тем ценнее карта. Номера #001–#010 отмечены 🔥 ТОП НОМЕР. Вся твоя коллекция хранится в «Досье».",
+    "На «Маркете» торгуй с другими агентами (комиссия 10%) или снимай свой лот с продажи в любой момент. Готов собрать лучшую коллекцию?"
 ];
 function maybeShowTutorial() {
     if (localStorage.getItem('shgsh_tutorial_done') === '1') return;
     if (document.getElementById('tutorial-overlay')) return;
     let step = 0;
+    let typeTimer = null;
+    let isTyping = false;
+
     const ov = document.createElement('div');
     ov.id = 'tutorial-overlay';
-    ov.style.cssText = 'position:fixed; inset:0; z-index:10000; background:rgba(0,0,0,0.82); backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; padding:20px;';
-    const box = document.createElement('div');
-    box.className = 'modal-card';
-    const ava = document.createElement('div');
-    ava.style.cssText = 'font-size:46px; margin-bottom:6px;';
-    ava.innerText = '🕵️‍♂️';
-    const who = document.createElement('div');
-    who.style.cssText = 'font-size:13px; font-weight:800; color:#F5D061; margin-bottom:10px;';
-    who.innerText = 'Агент Гладенко';
+
+    const stage = document.createElement('div');
+    stage.className = 'vn-stage';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'vn-bubble';
+
+    const head = document.createElement('div');
+    head.className = 'vn-head';
+    const nameBadge = document.createElement('div');
+    nameBadge.className = 'vn-name';
+    nameBadge.innerText = '👔 Директор';
+    const stepBadge = document.createElement('div');
+    stepBadge.className = 'vn-step';
+    head.append(nameBadge, stepBadge);
+
     const txt = document.createElement('p');
-    txt.style.cssText = 'font-size:14px; line-height:1.45; color:#F5F5F7; min-height:84px;';
-    const dots = document.createElement('div');
-    dots.style.cssText = 'font-size:11px; color:#98989D; margin:10px 0;';
+    txt.className = 'vn-text';
+
     const row = document.createElement('div');
     row.className = 'btn-row';
     const bSkip = document.createElement('button');
@@ -1769,21 +1856,69 @@ function maybeShowTutorial() {
     bSkip.innerText = 'Пропустить';
     const bNext = document.createElement('button');
     bNext.className = 'btn btn-stars';
+    row.append(bSkip, bNext);
+
+    bubble.append(head, txt, row);
+
+    const charWrap = document.createElement('div');
+    charWrap.className = 'vn-char-wrap';
+    const charImg = document.createElement('img');
+    charImg.className = 'vn-char-img';
+    charImg.alt = 'Директор';
+    const charFb = document.createElement('div');
+    charFb.className = 'vn-char-fallback';
+    charFb.innerText = '🕵️‍♂️';
+    charImg.onerror = () => {
+        charImg.style.display = 'none';
+        charFb.style.display = 'flex';
+    };
+    charImg.src = 'director.png';
+    charWrap.append(charImg, charFb);
+
+    const stopTyping = () => {
+        if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
+        isTyping = false;
+    };
     const finish = () => {
+        stopTyping();
         localStorage.setItem('shgsh_tutorial_done', '1');
         ov.remove();
         apiCall("/api/profile/tutorial", { userId: user.id || OWNER_ID });
     };
     const draw = () => {
-        txt.innerText = TUTORIAL_LINES[step];
-        dots.innerText = (step + 1) + ' / ' + TUTORIAL_LINES.length;
-        bNext.innerText = step === TUTORIAL_LINES.length - 1 ? 'Начать!' : 'Дальше';
+        stopTyping();
+        const full = TUTORIAL_LINES[step];
+        stepBadge.innerText = (step + 1) + '/' + TUTORIAL_LINES.length;
+        bNext.innerText = step === TUTORIAL_LINES.length - 1 ? 'Погнали!' : 'Далее';
+        txt.innerText = '';
+        let i = 0;
+        isTyping = true;
+        typeTimer = setInterval(() => {
+            i += 2;
+            txt.innerText = full.slice(0, i);
+            if (i >= full.length) stopTyping();
+        }, 22);
     };
-    bSkip.onclick = finish;
-    bNext.onclick = () => { if (step >= TUTORIAL_LINES.length - 1) finish(); else { step++; draw(); } };
-    row.append(bSkip, bNext);
-    box.append(ava, who, txt, dots, row);
-    ov.appendChild(box);
+    bSkip.onclick = (e) => { e.stopPropagation(); finish(); };
+    bNext.onclick = (e) => {
+        e.stopPropagation();
+        if (isTyping) {
+            stopTyping();
+            txt.innerText = TUTORIAL_LINES[step];
+            return;
+        }
+        if (step >= TUTORIAL_LINES.length - 1) finish();
+        else { step++; draw(); }
+    };
+    bubble.onclick = () => {
+        if (isTyping) {
+            stopTyping();
+            txt.innerText = TUTORIAL_LINES[step];
+        }
+    };
+
+    stage.append(bubble, charWrap);
+    ov.appendChild(stage);
     document.body.appendChild(ov);
     draw();
 }
