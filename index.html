@@ -950,28 +950,24 @@ function openSellModal(uid) {
     btn.className = "btn btn-stars";
     btn.style.width = "100%";
     btn.innerText = "Подтвердить продажу";
-    btn.onclick = () => {
+           btn.onclick = async () => {
         const price = parseInt(inp.value);
         if (!price || price < minPrice) {
             tg.showAlert(`Минимальная цена для этой карты: ${minPrice} ⭐ (изначальная ${c.stars} ⭐ + 2%)`);
             return;
         }
-        const idx = myInventory.findIndex(x => x.uid === uid);
-        if (idx !== -1) myInventory.splice(idx, 1);
-        marketListings.push({
-            uid: "lot_" + Date.now(),
-            cardId: item.cardId,
-            num: item.num,
-            bg: item.bg,
-            price: price,
-            currency: 'stars',
-            seller: (user.first_name || "Агент"),
-            sellerId: user.id || 0
-        });
+        const uidUser = user.id || OWNER_ID;
+        const data = await apiCall("/api/market/list", { userId: uidUser, uid: uid, price: price });
+        if (!data.ok) {
+            tg.showAlert(data.error || "Ошибка выставления лота");
+            return;
+        }
+        myInventory = data.user.inventory;
+        marketListings = data.market;
         closeModal();
         renderMyCards();
         renderMarket();
-        tg.showAlert(`Лот выставлен за ${price} ⭐! После покупки вы получите ${Math.floor(price * 0.9)} ⭐ (комиссия 10%).`);
+        tg.showAlert(`✅ Лот выставлен за ${price} ⭐ в облако! После покупки вы получите ${Math.floor(price * 0.9)} ⭐.`);
     };
 
     box.append(h, hint, inp, btn);
