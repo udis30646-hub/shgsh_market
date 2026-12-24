@@ -949,7 +949,7 @@ function openSellModal(uid) {
     const btn = document.createElement('button');
     btn.className = "btn btn-stars";
     btn.style.width = "100%";
-    btn.innerText = "Подтвердить продажу";
+    btn.innerText = "Подтвердить продажу";з
            btn.onclick = async () => {
         const price = parseInt(inp.value);
         if (!price || price < minPrice) {
@@ -1325,14 +1325,86 @@ function renderOwnerDrops() {
         box.appendChild(row);
     });
 }
+async function apiCall(endpoint, payload) {
+    const res = await fetch(API_URL + endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    });
+    return await res.json();
+}
 
-function toggleCardDrop(id) {
+async function syncWithServer() {
+    const uid = user.id || OWNER_ID;
+    const data = await apiCall("/api/sync", { userId: uid, firstName: user.first_name || "Агент" });
+    if (!data.ok) return;
+
+    starsBal = data.user.stars;
+    gladBal = data.user.glad;
+    myInventory = data.user.inventory || [];
+    marketListings = data.market || [];
+
+    CARDS.forEach(c => {
+        if (data.stock[c.id]) {
+            c.left = data.stock[c.id].left;
+            c.locked = data.stock[c.id].locked;
+        }
+    });
+
+    updateHeader();
+    renderShop('Все');
+    renderMyCards();
+    renderMarket();
+    renderOwnerDrops();
+}
+
+async function buyCard(cardId, currency) {
+    const uid = user.id || OWNER_ID;
+    const data = await apiCall("/api/buy", { userId: uid, cardId: cardId, currency: currency });
+    if (!data.ok) {
+        tg.showAlert(data.error || "Ошибка покупки");
+        return;
+    }
+    starsBal = data.user.stars;
+    gladBal = data.user.glad;
+    myInventory = data.user.inventory;
+    const c = CARDS.find(x => x.id === cardId);
+    if (c) c.left = data.left;
+
+    updateHeader();
+    renderShop('Все');
+    renderMyCards();
+    renderOwnerDrops();
+    triggerEpicUnbox(c, data.item.bg, data.item.num, "🎉 КАРТА ПОЛУЧЕНА В ОБЛАКО!");
+}
+
+async function executeMarketBuy(lotUid) {
+    const uid = user.id || OWNER_ID;
+    const data = await apiCall("/api/market/buy", { userId: uid, lotUid: lotUid });
+    if (!data.ok) {
+        tg.showAlert(data.error || "Ошибка сделки");
+        return;
+    }
+    starsBal = data.user.stars;
+    myInventory = data.user.inventory;
+    marketListings = data.market;
+    const c = CARDS.find(x => x.id === data.item.cardId);
+
+    updateHeader();
+    renderMarket();
+    renderMyCards();
+    triggerEpicUnbox(c, data.item.bg, data.item.num, `🎉 КУПЛЕНО НА МАРКЕТЕ! (Продавец получил ${data.sellerGets} ⭐)`);
+}
+
+async function toggleCardDrop(id) {
+    const uid = user.id || OWNER_ID;
+    const data = await apiCall("/api/admin/drop", { userId: uid, cardId: id });
+    if (!data.ok) {
+        tg.showAlert(data.error || "Нет доступа");
+        return;
+    }
     const card = CARDS.find(x => x.id === id);
-    if (!card) return;
-    card.locked = !card.locked;
-    const map = {};
-    CARDS.forEach(x => { map[x.id] = !!x.locked; });
-    localStorage.setItem('shgsh_locked_cards', JSON.stringify(map));
+    if (card) card.locked = data.locked;
     renderOwnerDrops();
     renderShop('Все');
     if (window.Telegram?.WebApp?.HapticFeedback) {
@@ -1344,6 +1416,8 @@ renderShop('Все');
 renderMyCards();
 renderOwnerDrops();
 renderMarket();
+syncWithServer();
+
 </script>
 <div id="unbox-flash"></div>
 <div id="unbox-overlay">
