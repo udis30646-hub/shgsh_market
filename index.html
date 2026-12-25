@@ -505,7 +505,7 @@ select.inp option, .market-controls select option { background: #140e24; color: 
 }
 .vn-bubble::after {
   content: ""; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%) rotate(45deg);
-  width: 16px; height: 16px; background: rgba(22, 15, 42, 0.92);
+  width: 16px; height: 16px; background: rgba(22, 15, 42, 0.92); pointer-events: none;
   border-right: 0.5px solid var(--glass-edge-hi); border-bottom: 0.5px solid var(--glass-edge-hi);
 }
 .vn-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
@@ -774,15 +774,36 @@ select.inp option, .market-controls select option { background: #140e24; color: 
 }
 .tg-prof-ava-inner img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .orbit-item {
-  position: absolute; width: 54px; height: 54px; cursor: pointer;
+  position: absolute; width: 48px; height: 48px; cursor: pointer;
   display: flex; align-items: center; justify-content: center; z-index: 2;
-  border: none; border-radius: 0; background: transparent;
+  border: none !important; border-radius: 0 !important; background: none !important;
+  overflow: visible;
   transition: transform 0.18s var(--ease);
+}
+.orbit-item::before {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: 74px; height: 74px; transform: translate(-50%, -50%);
+  background: var(--orb-glow, radial-gradient(circle, rgba(168,85,247,0.55) 0%, transparent 70%));
+  pointer-events: none; z-index: 0;
 }
 .orbit-item:active { transform: scale(0.9); }
 .orbit-item img {
-  width: 36px; height: 36px; object-fit: contain; border-radius: 8px;
+  position: relative; z-index: 1;
+  width: 38px; height: 38px; object-fit: contain; border-radius: 8px;
   pointer-events: none; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.45));
+}
+.podium-slot:not(.ph), .lb-row, #u-ava, #tg-prof-ava, .orbit-item, .podium-ava, .lb-ava {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.podium-slot *, .lb-row * {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.app-ver {
+  text-align: center; font-size: 10px; color: rgba(196,181,253,0.45);
+  padding: 12px 0 4px; letter-spacing: 0.4px; position: relative; z-index: 2;
 }
 .orbit-pos-0 { top: -2px; left: 26px; }
 .orbit-pos-1 { top: 35px; left: 0px; }
@@ -1076,8 +1097,11 @@ function safeAlert(msg) {
     try { alert(text); } catch (e) {}
 }
 function safeInitial(name) {
-    const chars = Array.from(String(name || "А").trim());
-    return (chars[0] || "А").toUpperCase();
+    const clean = String(name || "").replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
+    const chars = Array.from(clean);
+    const ch = chars[0];
+    if (!ch || ch === '?' || ch === '\uFFFD') return "А";
+    return ch.toUpperCase();
 }
 function renderAvatarInto(el, photoUrl, name) {
     if (!el) return;
@@ -1087,6 +1111,7 @@ function renderAvatarInto(el, photoUrl, name) {
         el.dataset.avaUrl = photoUrl;
         el.innerHTML = '';
         const img = document.createElement('img');
+        img.referrerPolicy = 'no-referrer';
         img.src = photoUrl;
         img.alt = init;
         img.onerror = () => { el.dataset.avaUrl = ''; el.innerHTML = ''; el.textContent = init; };
@@ -2127,7 +2152,8 @@ function renderTop(mode = 'value', btn) {
         const slot = mk('div', 'podium-slot ' + m.cls + (Number(e.id) === myId ? ' me' : ''));
         if (m.crown) slot.appendChild(mk('div', 'podium-crown', m.crown));
         const ava = mk('div', 'podium-ava');
-        renderAvatarInto(ava, e.photoUrl || '', e.name);
+        const pPhoto = e.photoUrl || (Number(e.id) === myId ? (user.photo_url || '') : '');
+        renderAvatarInto(ava, pPhoto, e.name);
         slot.append(
             ava,
             mk('div', 'podium-medal', m.medal),
@@ -2135,123 +2161,131 @@ function renderTop(mode = 'value', btn) {
             mk('div', 'podium-card', topCardText(e)),
             mk('div', 'podium-score', e.score + ' очк.')
         );
-        slot.onclick = () => openPublicProfile(e.id);
+        slot.onclick = (ev) => { ev.stopPropagation(); openPublicProfile(e.id); };
         podium.appendChild(slot);
     });
     box.appendChild(podium);
     board.slice(3, 10).forEach((e, k) => {
         const row = mk('div', 'lb-row' + (Number(e.id) === myId ? ' me' : ''));
         const ava = mk('div', 'lb-ava');
-        renderAvatarInto(ava, e.photoUrl || '', e.name);
+        const rPhoto = e.photoUrl || (Number(e.id) === myId ? (user.photo_url || '') : '');
+        renderAvatarInto(ava, rPhoto, e.name);
         const info = mk('div', 'lb-info');
         info.append(mk('div', 'lb-name', e.name), mk('div', 'lb-meta', '🃏 ' + e.cardsCount + ' карт'));
         row.append(mk('div', 'lb-rank', '#' + (k + 4)), ava, info, mk('div', 'lb-score', e.score + ' очк.'));
-        row.onclick = () => openPublicProfile(e.id);
+        row.onclick = (ev) => { ev.stopPropagation(); openPublicProfile(e.id); };
         box.appendChild(row);
     });
 }
 
 async function openPublicProfile(targetId) {
-    const box = document.getElementById('modal-content');
-    box.innerHTML = '<div style="padding:26px 0;font-size:13px;color:var(--lavender);">⏳ Загружаем профиль агента...</div>';
-    document.getElementById('modal-bg').classList.remove('hidden');
+    try {
+        const box = document.getElementById('modal-content');
+        box.innerHTML = '<div style="padding:26px 0;font-size:13px;color:var(--lavender);">⏳ Загружаем профиль агента...</div>';
+        document.getElementById('modal-bg').classList.remove('hidden');
 
-    const data = await apiCall("/api/profile/public", { userId: targetId });
-    if (!data || !data.ok || !data.profile) {
-        box.innerHTML = `<p style="padding:16px 0;">${(data && data.error) || "Не удалось загрузить профиль"}</p><button class="btn btn-outline" style="width:100%;" onclick="closeModal()">Закрыть</button>`;
-        return;
-    }
-
-    const p = data.profile;
-    const topCards = (p.topCards || []).map(normalizeItem);
-    box.innerHTML = '';
-
-    const orbit = document.createElement('div');
-    orbit.className = 'tg-prof-orbit';
-    const ring = document.createElement('div');
-    ring.className = 'tg-prof-ava-ring';
-    const inner = document.createElement('div');
-    inner.className = 'tg-prof-ava-inner';
-    renderAvatarInto(inner, p.photoUrl || '', p.name);
-    ring.appendChild(inner);
-    orbit.appendChild(ring);
-
-    topCards.slice(0, 6).forEach((it, idx) => {
-        const meta = getCardMeta(it.cardId);
-        if (!meta) return;
-        const orb = document.createElement('div');
-        orb.className = 'orbit-item orbit-pos-' + idx;
-        orb.style.background = RARITY_GLOW[meta.rarity] || RARITY_GLOW["Редкая"];
-        const img = document.createElement('img');
-        attachSmartImg(img, null, meta.img);
-        orb.appendChild(img);
-        orb.onclick = () => {
+        const data = await apiCall("/api/profile/public", { userId: targetId });
+        if (!data || !data.ok || !data.profile) {
             closeModal();
-            triggerEpicUnbox(meta, it.bg, it.num, meta.isSecret ? "🛸 МИСТИЧЕСКИЙ АРТЕФАКТ" : ("🃏 Карта игрока " + p.name), null);
-        };
-        orbit.appendChild(orb);
-    });
+            safeAlert((data && data.error) || "Не удалось загрузить профиль игрока. Проверьте деплой worker.js.");
+            return;
+        }
 
-    const nm = document.createElement('div');
-    nm.className = 'tg-prof-name';
-    nm.innerText = p.name || "Агент";
+        const p = data.profile;
+        const topCards = (p.topCards || []).map(normalizeItem);
+        box.innerHTML = '';
 
-    const sub = document.createElement('div');
-    sub.className = 'tg-prof-sub';
-    sub.innerText = p.username ? ("@" + p.username) : ("ID " + p.id);
+        const orbit = document.createElement('div');
+        orbit.className = 'tg-prof-orbit';
+        const ring = document.createElement('div');
+        ring.className = 'tg-prof-ava-ring';
+        const inner = document.createElement('div');
+        inner.className = 'tg-prof-ava-inner';
+        const pubPhoto = p.photoUrl || (Number(p.id) === Number(user.id || OWNER_ID) ? (user.photo_url || '') : '');
+        renderAvatarInto(inner, pubPhoto, p.name);
+        ring.appendChild(inner);
+        orbit.appendChild(ring);
 
-    const stats = document.createElement('div');
-    stats.className = 'tg-stats-bar';
-    stats.innerHTML = `
-      <div class="tg-stat-cell"><div class="tg-stat-num">${p.rank ? '#' + p.rank : '—'}</div><div class="tg-stat-lbl">место</div></div>
-      <div class="tg-stat-cell"><div class="tg-stat-num">${p.score || 0}</div><div class="tg-stat-lbl">очков</div></div>
-      <div class="tg-stat-cell"><div class="tg-stat-num">${p.cardsCount || 0}</div><div class="tg-stat-lbl">карт</div></div>
-    `;
-
-    box.append(orbit, nm, sub, stats);
-
-    if (topCards.length > 0) {
-        const lbl = document.createElement('div');
-        lbl.style.cssText = 'font-size:11.5px;font-weight:700;color:var(--lavender);text-align:left;margin-top:4px;';
-        lbl.innerText = '✨ Лучшие карты игрока:';
-        const grid = document.createElement('div');
-        grid.className = 'pub-cards-grid';
-        topCards.forEach(it => {
+        topCards.slice(0, 6).forEach((it, idx) => {
             const meta = getCardMeta(it.cardId);
             if (!meta) return;
-            const isSec = !!(it.isSecret || meta.isSecret);
-            const bgInfo = resolveItemBg(it, meta);
-            const cell = document.createElement('div');
-            cell.className = 'pub-card-mini' + (isSec ? ' secret-card-glow' : '');
-            if (!isSec && bgInfo.glow) {
-                cell.style.borderColor = bgInfo.glow;
-                cell.style.boxShadow = '0 4px 12px ' + bgInfo.glow;
-            }
-            const thumb = document.createElement('div');
-            thumb.className = 'pub-card-thumb';
-            thumb.style.background = bgInfo.g;
+            const orb = document.createElement('div');
+            orb.className = 'orbit-item orbit-pos-' + idx;
+            orb.style.setProperty('--orb-glow', RARITY_GLOW[meta.rarity] || RARITY_GLOW["Редкая"]);
             const img = document.createElement('img');
             attachSmartImg(img, null, meta.img);
-            thumb.appendChild(img);
-            const cap = document.createElement('div');
-            cap.className = 'pub-card-lbl';
-            cap.innerText = serialText(it.num, meta.supply, isSec);
-            cell.append(thumb, cap);
-            cell.onclick = () => {
+            orb.appendChild(img);
+            orb.onclick = () => {
                 closeModal();
-                triggerEpicUnbox(meta, bgInfo, it.num, meta.isSecret ? "🛸 МИСТИЧЕСКИЙ АРТЕФАКТ" : ("🃏 Карта игрока " + p.name), null);
+                triggerEpicUnbox(meta, it.bg, it.num, meta.isSecret ? "🛸 МИСТИЧЕСКИЙ АРТЕФАКТ" : ("🃏 Карта игрока " + p.name), null);
             };
-            grid.appendChild(cell);
+            orbit.appendChild(orb);
         });
-        box.append(lbl, grid);
-    }
 
-    const bClose = document.createElement('button');
-    bClose.className = 'btn btn-outline';
-    bClose.style.width = '100%';
-    bClose.innerText = 'Закрыть';
-    bClose.onclick = () => closeModal();
-    box.appendChild(bClose);
+        const nm = document.createElement('div');
+        nm.className = 'tg-prof-name';
+        nm.innerText = p.name || "Агент";
+
+        const sub = document.createElement('div');
+        sub.className = 'tg-prof-sub';
+        sub.innerText = p.username ? ("@" + p.username) : ("ID " + p.id);
+
+        const stats = document.createElement('div');
+        stats.className = 'tg-stats-bar';
+        stats.innerHTML = `
+          <div class="tg-stat-cell"><div class="tg-stat-num">${p.rank ? '#' + p.rank : '—'}</div><div class="tg-stat-lbl">место</div></div>
+          <div class="tg-stat-cell"><div class="tg-stat-num">${p.score || 0}</div><div class="tg-stat-lbl">очков</div></div>
+          <div class="tg-stat-cell"><div class="tg-stat-num">${p.cardsCount || 0}</div><div class="tg-stat-lbl">карт</div></div>
+        `;
+
+        box.append(orbit, nm, sub, stats);
+
+        if (topCards.length > 0) {
+            const lbl = document.createElement('div');
+            lbl.style.cssText = 'font-size:11.5px;font-weight:700;color:var(--lavender);text-align:left;margin-top:4px;';
+            lbl.innerText = '✨ Лучшие карты игрока:';
+            const grid = document.createElement('div');
+            grid.className = 'pub-cards-grid';
+            topCards.forEach(it => {
+                const meta = getCardMeta(it.cardId);
+                if (!meta) return;
+                const isSec = !!(it.isSecret || meta.isSecret);
+                const bgInfo = resolveItemBg(it, meta);
+                const cell = document.createElement('div');
+                cell.className = 'pub-card-mini' + (isSec ? ' secret-card-glow' : '');
+                if (!isSec && bgInfo.glow) {
+                    cell.style.borderColor = bgInfo.glow;
+                    cell.style.boxShadow = '0 4px 12px ' + bgInfo.glow;
+                }
+                const thumb = document.createElement('div');
+                thumb.className = 'pub-card-thumb';
+                thumb.style.background = bgInfo.g;
+                const img = document.createElement('img');
+                attachSmartImg(img, null, meta.img);
+                thumb.appendChild(img);
+                const cap = document.createElement('div');
+                cap.className = 'pub-card-lbl';
+                cap.innerText = serialText(it.num, meta.supply, isSec);
+                cell.append(thumb, cap);
+                cell.onclick = () => {
+                    closeModal();
+                    triggerEpicUnbox(meta, bgInfo, it.num, meta.isSecret ? "🛸 МИСТИЧЕСКИЙ АРТЕФАКТ" : ("🃏 Карта игрока " + p.name), null);
+                };
+                grid.appendChild(cell);
+            });
+            box.append(lbl, grid);
+        }
+
+        const bClose = document.createElement('button');
+        bClose.className = 'btn btn-outline';
+        bClose.style.width = '100%';
+        bClose.innerText = 'Закрыть';
+        bClose.onclick = () => closeModal();
+        box.appendChild(bClose);
+    } catch (e) {
+        closeModal();
+        safeAlert("Ошибка открытия профиля: " + (e.message || e));
+    }
 }
 function renderTopLegacy(mode = 'value', btn) {
     if (btn) {
@@ -2625,7 +2659,7 @@ function renderTelegramProfile() {
             if (!meta) return;
             const orb = document.createElement('div');
             orb.className = 'orbit-item orbit-pos-' + idx;
-            orb.style.background = RARITY_GLOW[meta.rarity] || RARITY_GLOW["Редкая"];
+            orb.style.setProperty('--orb-glow', RARITY_GLOW[meta.rarity] || RARITY_GLOW["Редкая"]);
             const img = document.createElement('img');
             img.loading = 'lazy';
             attachSmartImg(img, null, meta.img);
@@ -3306,6 +3340,8 @@ renderMarket();
 syncWithServer().finally(maybeShowTutorial);
 
 </script>
+
+<div class="app-ver">ШГШ Маркет • v107</div>
 
 <div id="my-rank-bar" class="my-rank-bar hidden">Считаем твоё место…</div>
 
