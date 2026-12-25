@@ -935,6 +935,317 @@ select.inp option, .market-controls select option { background: #140e24; color: 
 @media (prefers-reduced-motion: reduce) {
   .ambient-glow > div, .grid > .card, .tab.active, .nav-item.active, .modal-card { animation: none !important; }
 }
+/* =====================================================================
+   APPLE LIQUID GLASS (iOS) // v108 — Фиолетовый + Бирюзовый + Линзы
+   ===================================================================== */
+:root {
+  --lg-bg: #05070e;
+  --lg-violet: #8b5cf6;
+  --lg-violet-deep: #6d28d9;
+  --lg-teal: #06b6d4;
+  --lg-teal-soft: #14b8a6;
+  --lg-cyan-hi: #67e8f9;
+  --lg-accent: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%);
+  --lg-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --lg-blur: blur(36px) saturate(210%) brightness(1.08);
+  --lg-border: rgba(255, 255, 255, 0.26);
+  --lg-border-card: rgba(255, 255, 255, 0.20);
+  --lg-shadow-lens:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.52),
+    inset 0 0 18px rgba(255, 255, 255, 0.10),
+    inset 0 -1.5px 0 rgba(0, 0, 0, 0.28),
+    0 18px 40px rgba(0, 0, 0, 0.45);
+  --lg-shadow-card:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.36),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.24),
+    0 12px 28px rgba(0, 0, 0, 0.38);
+}
+
+html { background: var(--lg-bg); }
+body {
+  background: var(--lg-bg) !important;
+  color: #f8fafc;
+  padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: -14%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(46% 42% at 14% 12%, rgba(109, 40, 217, 0.56) 0%, transparent 70%),
+    radial-gradient(44% 40% at 86% 24%, rgba(6, 182, 212, 0.44) 0%, transparent 70%),
+    radial-gradient(50% 44% at 24% 84%, rgba(20, 184, 166, 0.34) 0%, transparent 72%),
+    radial-gradient(46% 44% at 84% 82%, rgba(139, 92, 246, 0.42) 0%, transparent 72%),
+    radial-gradient(60% 50% at 50% 48%, rgba(79, 70, 229, 0.18) 0%, transparent 70%),
+    #05070e;
+  will-change: transform;
+  animation: lgMeshBreathe 22s ease-in-out infinite alternate;
+}
+@keyframes lgMeshBreathe {
+  0%   { transform: translate3d(0%, 0%, 0) scale(1); }
+  50%  { transform: translate3d(-2.5%, 2%, 0) scale(1.05); }
+  100% { transform: translate3d(2.5%, -2%, 0) scale(1.03); }
+}
+
+/* Сильное матовое преломление ТОЛЬКО на фиксированных/поверхностных слоях */
+.header, .nav, .nav-glass-pill, .tg-seg-tabs, .seg-glass-pill,
+.modal-bg, .modal-card, #tutorial-overlay, #unbox-overlay, #case-anim-overlay, .my-rank-bar {
+  backdrop-filter: var(--lg-blur) !important;
+  -webkit-backdrop-filter: var(--lg-blur) !important;
+}
+
+/* Прокручиваемые элементы — БЕЗ тяжёлого backdrop-filter для 60 FPS */
+.card, .case-card, .section-box, .tab, .bal-pill, .floor-hint, .ach-card, .ach-item,
+.inp, .badge, .btn, .btn-x5, .case-odds-btn, .lb-row, .podium-slot, .pub-card-mini,
+.tg-stats-bar, .market-controls select, .market-controls input, .market-back-btn,
+#unbox-card-stage, #unbox-overlay > button {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Верхняя шапка */
+.header {
+  background: linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.03) 100%), rgba(10, 12, 24, 0.42);
+  border-bottom: 1px solid var(--lg-border);
+  box-shadow: inset 0 -1px 0 rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.35), 0 14px 34px rgba(0,0,0,0.4);
+}
+.u-sub { background: linear-gradient(90deg, #c4b5fd, #67e8f9); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.avatar {
+  border: 1.5px solid rgba(103, 232, 249, 0.65);
+  box-shadow: 0 0 16px rgba(6, 182, 212, 0.35), inset 0 1px 0 rgba(255,255,255,0.4);
+}
+.bal-pill {
+  background: linear-gradient(160deg, rgba(255,255,255,0.15), rgba(255,255,255,0.04));
+  border: 1px solid rgba(255,255,255,0.22);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.38), inset 0 -1px 0 rgba(0,0,0,0.22);
+  transition: transform 0.22s var(--lg-spring), box-shadow 0.22s ease, background 0.22s ease;
+}
+.bal-stars-pill {
+  background: linear-gradient(135deg, rgba(139,92,246,0.36), rgba(6,182,212,0.24));
+  border-color: rgba(165, 243, 252, 0.45);
+  color: #f0fdfa;
+  box-shadow: 0 4px 16px rgba(6,182,212,0.28), inset 0 1.5px 0 rgba(255,255,255,0.45);
+}
+.bal-pill:active { transform: scale(0.95); }
+
+/* Многослойное стекло для прокручиваемых карточек, кейсов и панелей */
+.card, .case-card, .section-box, .tg-stats-bar {
+  background: linear-gradient(165deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.03) 55%, rgba(6,182,212,0.04) 100%), rgba(12, 15, 30, 0.62);
+  border: 1px solid var(--lg-border-card);
+  box-shadow: var(--lg-shadow-card);
+}
+.card-body {
+  background: linear-gradient(180deg, rgba(12,15,30,0.68), rgba(8,10,22,0.82));
+  border-top: 1px solid rgba(255,255,255,0.14);
+}
+.badge {
+  background: linear-gradient(160deg, rgba(255,255,255,0.16), rgba(10,12,24,0.72));
+  border: 1px solid rgba(255,255,255,0.24);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
+}
+.badge-gold {
+  background: var(--lg-accent);
+  border-color: rgba(165, 243, 252, 0.72);
+  box-shadow: 0 2px 12px rgba(6,182,212,0.42), inset 0 1.5px 0 rgba(255,255,255,0.52);
+}
+
+/* Вкладки фильтров */
+.tab {
+  background: linear-gradient(160deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03));
+  border: 1px solid rgba(255,255,255,0.18);
+  color: #cbd5e1;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);
+  transition: transform 0.22s var(--lg-spring), box-shadow 0.22s ease, background 0.22s ease, color 0.22s ease;
+}
+.tab.active {
+  background: var(--lg-accent);
+  border-color: rgba(165, 243, 252, 0.65);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(6,182,212,0.34), inset 0 1.5px 0 rgba(255,255,255,0.52);
+}
+.tab:active { transform: scale(0.95); }
+
+/* Пружинные кнопки с диагональным бликом */
+.btn, .btn-x5, .case-odds-btn, .market-back-btn {
+  transition: transform 0.22s var(--lg-spring), box-shadow 0.22s ease, background 0.22s ease, filter 0.2s ease;
+}
+.btn:active, .btn-x5:active, .case-odds-btn:active, .market-back-btn:active {
+  transform: scale(0.95);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.65), 0 4px 14px rgba(6,182,212,0.3);
+}
+.btn-stars {
+  background: var(--lg-accent);
+  border: 1px solid rgba(165, 243, 252, 0.55);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(139,92,246,0.36), inset 0 1.5px 0 rgba(255,255,255,0.52), inset 0 -1px 0 rgba(0,0,0,0.22);
+}
+.btn-stars::before, .btn-x5::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(125deg, rgba(255,255,255,0.36) 0%, rgba(255,255,255,0.08) 44%, transparent 50%);
+}
+.btn-glad {
+  background: linear-gradient(160deg, rgba(255,255,255,0.16), rgba(6,182,212,0.08));
+  border: 1px solid rgba(165, 243, 252, 0.34);
+  color: #f0fdfa;
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.38);
+}
+.btn-outline {
+  background: linear-gradient(160deg, rgba(255,255,255,0.10), rgba(255,255,255,0.02));
+  border: 1px solid rgba(255,255,255,0.20);
+  color: #e0f2fe;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
+}
+.btn-x5 {
+  position: relative; overflow: hidden;
+  background: linear-gradient(135deg, rgba(139,92,246,0.62), rgba(6,182,212,0.52));
+  border: 1px solid rgba(165, 243, 252, 0.52);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.45), 0 4px 12px rgba(6,182,212,0.22);
+}
+.btn-x5.btn-x5-glad {
+  background: linear-gradient(160deg, rgba(255,255,255,0.13), rgba(6,182,212,0.08));
+  border-color: rgba(165, 243, 252, 0.34);
+  color: #cffafe;
+}
+
+/* Нижний фиксированный Dock + скользящая стеклянная линза */
+.nav {
+  position: fixed !important;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  left: 12px !important;
+  right: 12px !important;
+  z-index: 1000 !important;
+  display: flex;
+  align-items: center;
+  padding: 5px;
+  border-radius: 30px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.04) 100%), rgba(10, 14, 28, 0.44);
+  border: 1px solid var(--lg-border);
+  box-shadow: var(--lg-shadow-lens);
+  overflow: hidden;
+}
+.nav-glass-pill {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  width: 24%;
+  border-radius: 24px;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.36) 0%, rgba(255,255,255,0.12) 48%, rgba(6,182,212,0.14) 100%),
+    linear-gradient(135deg, rgba(139,92,246,0.34), rgba(6,182,212,0.30));
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.72),
+    inset 0 0 16px rgba(255, 255, 255, 0.16),
+    inset 0 -1.5px 0 rgba(0, 0, 0, 0.25),
+    0 0 18px rgba(6, 182, 212, 0.34),
+    0 0 14px rgba(139, 92, 246, 0.28);
+  transition: transform 0.42s var(--lg-spring), width 0.35s var(--lg-spring);
+  will-change: transform, width;
+}
+.nav-item {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  text-align: center;
+  padding: 10px 4px;
+  border-radius: 22px;
+  color: rgba(226, 232, 240, 0.78);
+  background: transparent !important;
+  box-shadow: none !important;
+  animation: none !important;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.22s var(--lg-spring), color 0.22s ease, text-shadow 0.22s ease;
+}
+.nav-item:active { transform: scale(0.95); }
+.nav-item.active {
+  color: #ffffff;
+  text-shadow: 0 0 14px rgba(103, 232, 249, 0.65);
+}
+
+/* Сегментированный переключатель «Коллекция / Награды» со скользящим стеклом */
+.tg-seg-tabs {
+  position: relative;
+  display: flex;
+  padding: 4px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.03) 100%), rgba(10, 14, 28, 0.46);
+  border: 1px solid var(--lg-border);
+  box-shadow: var(--lg-shadow-lens);
+  overflow: hidden;
+}
+.seg-glass-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: 48%;
+  border-radius: 17px;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.10) 50%, rgba(6,182,212,0.14) 100%),
+    linear-gradient(135deg, rgba(139,92,246,0.38), rgba(6,182,212,0.32));
+  border: 1px solid rgba(255, 255, 255, 0.40);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.68),
+    inset 0 0 14px rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+    0 0 14px rgba(6, 182, 212, 0.28);
+  transition: transform 0.42s var(--lg-spring), width 0.35s var(--lg-spring), opacity 0.22s ease;
+  will-change: transform, width;
+}
+.tg-seg-tab {
+  position: relative;
+  z-index: 2;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.22s var(--lg-spring), color 0.22s ease;
+}
+.tg-seg-tab:active { transform: scale(0.95); }
+.tg-seg-tab.active { color: #ffffff; text-shadow: 0 0 12px rgba(103, 232, 249, 0.55); }
+
+/* Модалки и плавающие оверлеи — максимальное толстое стекло */
+.modal-card {
+  background: linear-gradient(165deg, rgba(255,255,255,0.17) 0%, rgba(255,255,255,0.04) 100%), rgba(12, 16, 32, 0.52);
+  border: 1px solid var(--lg-border);
+  box-shadow: var(--lg-shadow-lens);
+}
+.my-rank-bar {
+  background: linear-gradient(135deg, rgba(139,92,246,0.44), rgba(6,182,212,0.36)), rgba(10, 14, 28, 0.58);
+  border: 1px solid var(--lg-border);
+  box-shadow: var(--lg-shadow-lens);
+}
+.floor-hint, .agents-pill {
+  background: linear-gradient(135deg, rgba(139,92,246,0.22), rgba(6,182,212,0.18));
+  border: 1px solid rgba(165, 243, 252, 0.38);
+  color: #e0f2fe;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.34);
+}
+.tg-stat-num { color: #f0fdfa; text-shadow: 0 0 14px rgba(6,182,212,0.38); }
+.tg-you-badge {
+  background: linear-gradient(135deg, rgba(139,92,246,0.48), rgba(6,182,212,0.42));
+  border-color: rgba(165, 243, 252, 0.5);
+  color: #ffffff;
+}
+.ach-bar-fill { background: var(--lg-accent); }
+.tg-prof-ava-ring {
+  background: linear-gradient(135deg, #8b5cf6, #06b6d4 55%, #14b8a6);
+  box-shadow: 0 6px 20px rgba(6, 182, 212, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none !important; }
+}
 </style>
 </head>
 <body>
@@ -1029,6 +1340,7 @@ select.inp option, .market-controls select option { background: #140e24; color: 
   </div>
 
   <div class="tg-seg-tabs" id="prof-seg-tabs">
+    <div class="seg-glass-pill" id="seg-glass-pill"></div>
     <div class="tg-seg-tab active" onclick="switchSubProfile('cards', this)">Коллекция <span class="tg-seg-cnt" id="my-count">0</span></div>
     <div class="tg-seg-tab" onclick="switchSubProfile('ach', this)">Награды <span class="tg-seg-cnt" id="ach-count">0/6</span></div>
   </div>
@@ -1044,13 +1356,22 @@ select.inp option, .market-controls select option { background: #140e24; color: 
     <h4 style="color:#F5D061; margin-bottom:6px;">👑 Панель создателя проекта</h4>
     <div class="input-row">
       <input class="inp" id="new-promo-code" placeholder="Новый шифр">
-      <input class="inp" id="new-promo-reward" type="number" placeholder="Награда ⚡" style="max-width:100px;">
+      <input class="inp" id="new-promo-reward" type="number" placeholder="Награда ⚡" style="max-width:92px;">
+      <input class="inp" id="new-promo-uses" type="number" min="0" placeholder="Лимит (0=∞)" style="max-width:98px;">
     </div>
     <button class="btn btn-stars" style="width:100%; margin-top:8px;" onclick="createPromo()">Создать шифр</button>
+    <div id="owner-promos-list" style="margin-top:8px;display:flex;flex-direction:column;gap:5px;"></div>
     <p style="font-size:11px; color:#98989D; margin-top:10px;">👁️ Все 16 демо-карт открыты в инвентаре для примерки 43 фонов. Продажа и передача заблокированы, тираж игроков не тратится.</p>
     <div style="margin-top:14px;border-top:1px solid rgba(255,255,255,0.1);padding-top:10px;">
       <div style="font-size:12px;font-weight:700;color:#ffd700;margin-bottom:8px;">📦 Управление дропами (остатки на витрине):</div>
       <div id="owner-drops-list" style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+    <div style="margin-top:14px;border-top:1px solid rgba(244,63,94,0.28);padding-top:12px;">
+      <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#fda4af;margin-bottom:8px;cursor:pointer;">
+        <input type="checkbox" id="reset-balances-cb" checked style="accent-color:#f43f5e;">
+        <span>Сбросить балансы всех игроков к стартовым</span>
+      </label>
+      <button class="btn" style="width:100%;background:linear-gradient(135deg,#e11d48,#9f1239);color:#fff;border:0.5px solid rgba(253,164,175,0.45);" onclick="openResetSeasonModal()">🧹 Сбросить все тесты (тиражи и инвентари)</button>
     </div>
   </div>
 
@@ -2395,6 +2716,7 @@ async function syncWithServer() {
     renderAchievements();
     renderMarket();
     renderOwnerDrops();
+    if (data.promos) renderOwnerPromos(data.promos);
 }
 
 function renderMyCards() {
@@ -2572,20 +2894,40 @@ const h = document.createElement('h3');
 h.innerText = "🎁 Подарить NFT (10 ⭐)";
 const inp = document.createElement('input');
 inp.className = 'inp';
-inp.placeholder = "Введи @username друга";
+inp.placeholder = "Введи @username или ID друга";
 inp.style.cssText = "width:100%; margin:12px 0;";
 const btn = document.createElement('button');
 btn.className = 'btn btn-stars';
 btn.style.width = '100%';
 btn.innerText = "Подтвердить отправку (10 ⭐)";
-btn.onclick = () => {
-if (!inp.value.trim()) return;
-if (starsBal < 10) { tg.showAlert("Не хватает 10 ⭐!"); return; }
-starsBal -= 10;
-const idx = myInventory.findIndex(x => x.uid === uid);
-myInventory.splice(idx, 1);
-updateHeader(); renderMyCards(); closeModal();
-tg.showAlert("🎁 Подарок отправлен " + inp.value + "!");
+btn.onclick = async () => {
+const target = inp.value.trim();
+if (!target) { safeAlert("Введи @username или Telegram ID друга!"); return; }
+btn.disabled = true;
+btn.innerText = "⏳ Отправляем...";
+try {
+    const data = await apiCall("/api/gift/send", { userId: user.id || OWNER_ID, uid: uid, target: target });
+    if (!data || !data.ok || !data.user) {
+        btn.disabled = false;
+        btn.innerText = "Подтвердить отправку (10 ⭐)";
+        safeAlert((data && data.error) || "Не удалось отправить подарок");
+        return;
+    }
+    starsBal = Number(data.user.stars) || 0;
+    gladBal = Number(data.user.glad) || 0;
+    myInventory = (data.user.inventory || []).map(normalizeItem);
+    showcaseIds = showcaseIds.filter(x => x !== uid);
+    applyBoard(data);
+    updateHeader();
+    renderMyCards();
+    renderAchievements();
+    closeModal();
+    safeAlert("🎁 Подарок отправлен игроку " + (data.receiverName || target) + "!");
+} catch (e) {
+    btn.disabled = false;
+    btn.innerText = "Подтвердить отправку (10 ⭐)";
+    safeAlert("Ошибка отправки подарка: " + (e.message || e));
+}
 };
 box.append(h, inp, btn);
 }
@@ -2789,23 +3131,86 @@ async function activatePromo() {
     tg.showAlert("✅ Шифр принят! +" + data.reward + " ⚡");
 }
 
+function renderOwnerPromos(promosObj) {
+    const box = document.getElementById('owner-promos-list');
+    if (!box) return;
+    const entries = Object.entries(promosObj || {});
+    box.innerHTML = '';
+    if (!entries.length) return;
+    entries.forEach(([code, p]) => {
+        const used = typeof p.usedCount === 'number' ? p.usedCount : (Array.isArray(p.usedBy) ? p.usedBy.length : 0);
+        const max = typeof p.maxUses === 'number' ? p.maxUses : 0;
+        const limitTxt = max > 0 ? `${used} / ${max}` : `${used} / ∞`;
+        const exhausted = max > 0 && used >= max;
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:10px;font-size:11.5px;background:rgba(255,255,255,0.05);border:0.5px solid rgba(255,255,255,0.12);';
+        row.innerHTML = `<span><b>${code}</b> (+${p.reward} ⚡)</span><span style="color:${exhausted ? '#fda4af' : 'var(--lavender)'};font-weight:700;">${limitTxt}${exhausted ? ' • исчерпан' : ''}</span>`;
+        box.appendChild(row);
+    });
+}
+
 async function createPromo() {
     const c = document.getElementById('new-promo-code').value.trim().toUpperCase();
     const r = parseInt(document.getElementById('new-promo-reward').value);
     const uEl = document.getElementById('new-promo-uses');
-    const uses = uEl ? (parseInt(uEl.value) || 1) : 1;
-    if (!c || !r) return;
+    const maxUses = uEl && uEl.value !== '' ? Math.max(0, parseInt(uEl.value) || 0) : 0;
+    if (!c || !r || r <= 0) { safeAlert("Укажи код и награду ⚡!"); return; }
 
     const uid = user.id || OWNER_ID;
-    const data = await apiCall("/api/promo/create", { userId: uid, code: c, reward: r, uses: uses });
-    if (!data.ok) {
-        tg.showAlert(data.error || "Ошибка создания промокода");
+    const data = await apiCall("/api/promo/create", { userId: uid, code: c, reward: r, maxUses: maxUses });
+    if (!data || !data.ok) {
+        safeAlert((data && data.error) || "Ошибка создания промокода");
         return;
     }
     document.getElementById('new-promo-code').value = '';
     document.getElementById('new-promo-reward').value = '';
     if (uEl) uEl.value = '';
-    tg.showAlert(`✅ Шифр «${c}» на ${r} ⚡ (${uses} акт.) создан в облаке!`);
+    if (data.promos) renderOwnerPromos(data.promos);
+    safeAlert(`✅ Шифр «${c}» на ${r} ⚡ (${maxUses > 0 ? 'лимит ' + maxUses : 'без лимита'}) создан в облаке!`);
+}
+
+function openResetSeasonModal() {
+    const resetBalances = !!(document.getElementById('reset-balances-cb')?.checked);
+    const box = document.getElementById('modal-content');
+    box.innerHTML = '';
+    const h = document.createElement('h3');
+    h.innerText = '🧹 Сброс всех тестов';
+    const p = document.createElement('p');
+    p.style.cssText = 'font-size:13px; margin:10px 0 16px;';
+    p.innerText = 'Будут очищены ВСЕ пулы тиражей (pool:*), маркет, рейтинг, счётчик секреток и инвентари всех игроков' + (resetBalances ? ', а балансы сбросятся к стартовым' : ' (балансы сохранятся)') + '. Это действие необратимо!';
+    const row = document.createElement('div');
+    row.className = 'btn-row';
+    const bCancel = document.createElement('button');
+    bCancel.className = 'btn btn-outline';
+    bCancel.innerText = 'Отмена';
+    bCancel.onclick = () => closeModal();
+    const bNext = document.createElement('button');
+    bNext.className = 'btn';
+    bNext.style.cssText = 'background:linear-gradient(135deg,#e11d48,#9f1239);color:#fff;';
+    bNext.innerText = 'Сбросить';
+    bNext.onclick = async () => {
+        const msg2 = 'ПОДТВЕРЖДЕНИЕ №2: Точно удалить все тестовые карты, маркет, пулы и рейтинг у всех игроков?';
+        let ok;
+        if (typeof tg.showConfirm === 'function') ok = await new Promise(r => tg.showConfirm(msg2, r));
+        else ok = confirm(msg2);
+        if (!ok) return;
+        bNext.disabled = true;
+        bNext.innerText = '⏳ Сбрасываем...';
+        const data = await apiCall("/api/admin/reset-season", { userId: user.id || OWNER_ID, resetBalances: resetBalances });
+        if (!data || !data.ok) {
+            bNext.disabled = false;
+            bNext.innerText = 'Сбросить';
+            safeAlert((data && data.error) || "Ошибка сброса тестов");
+            return;
+        }
+        showcaseIds = [];
+        closeModal();
+        await syncWithServer();
+        safeAlert(`✅ Сброс выполнен! Очищено пулов: ${data.clearedPools}, игроков: ${data.resetUsers}.`);
+    };
+    row.append(bCancel, bNext);
+    box.append(h, p, row);
+    document.getElementById('modal-bg').classList.remove('hidden');
 }
 function openDonateModal() {
 const box = document.getElementById('modal-content');
@@ -2874,15 +3279,36 @@ async function startStarsPayment(stars, bonus = 0) {
 
 
 function filterShop(r, el) { el.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); renderShop(r); }
+function updateNavGlassPill() {
+    const nav = document.querySelector('.nav');
+    const pill = document.getElementById('nav-glass-pill');
+    const active = nav ? nav.querySelector('.nav-item.active') : null;
+    if (!nav || !pill || !active) return;
+    pill.style.width = active.offsetWidth + 'px';
+    pill.style.transform = `translateX(${active.offsetLeft}px)`;
+}
+function updateSegGlassPill() {
+    const seg = document.getElementById('prof-seg-tabs');
+    const pill = document.getElementById('seg-glass-pill');
+    const active = seg ? seg.querySelector('.tg-seg-tab.active') : null;
+    if (!seg || !pill) return;
+    if (!active) { pill.style.opacity = '0'; return; }
+    pill.style.opacity = '1';
+    pill.style.width = active.offsetWidth + 'px';
+    pill.style.transform = `translateX(${active.offsetLeft}px)`;
+}
+window.addEventListener('resize', () => { updateNavGlassPill(); updateSegGlassPill(); });
+
 function switchMain(page, el) {
 document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-el.classList.add('active');
+if (el) el.classList.add('active');
 ['shop','market','top','profile'].forEach(p => document.getElementById('page-'+p).classList.toggle('hidden', p !== page));
 if (page === 'market') renderMarket();
 if (page === 'top') renderTop(topMode);
 const rankBar = document.getElementById('my-rank-bar');
 if (rankBar) rankBar.classList.toggle('hidden', page !== 'top');
-if (page === 'profile') { renderMyCards(); renderAchievements(); renderSets(); }
+if (page === 'profile') { renderMyCards(); renderAchievements(); renderSets(); requestAnimationFrame(updateSegGlassPill); }
+requestAnimationFrame(updateNavGlassPill);
 }
 function switchSubProfile(sub, el) {
 document.querySelectorAll('#page-profile .tg-seg-tab, #page-profile .tabs .tab').forEach(t => t.classList.remove('active'));
@@ -2892,6 +3318,7 @@ document.getElementById('sub-ach').classList.toggle('hidden', sub !== 'ach');
 document.getElementById('sub-sets').classList.toggle('hidden', sub !== 'sets');
 document.getElementById('sub-owner').classList.toggle('hidden', sub !== 'owner');
 if (sub === 'ach') renderAchievements();
+requestAnimationFrame(updateSegGlassPill);
 }
 function closeModal(e) { if (!e || e.target.id === 'modal-bg') document.getElementById('modal-bg').classList.add('hidden'); }
 updateHeader();
@@ -3245,32 +3672,55 @@ async function buildBragCanvas(item, c) {
     ctx.fillText('Агент Гладенко // собирай карточки героев', W / 2, H - 26);
     return cv;
 }
+async function copyTextFallback(str) {
+    try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(str);
+            return true;
+        }
+    } catch (e) {}
+    try {
+        const ta = document.createElement('textarea');
+        ta.value = str;
+        ta.style.cssText = 'position:fixed;opacity:0;';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+    } catch (e) { return false; }
+}
+
 async function shareCardBrag(uid, btnEl) {
     const item = myInventory.find(x => x.uid === uid);
-    if (!item) return;
+    if (!item) { safeAlert("Карта не найдена для шаринга"); return; }
     const c = getCardMeta(item.cardId);
     if (!c) return;
-    if (btnEl) { btnEl.disabled = true; btnEl.innerText = "⏳ Готовлю картинку..."; }
+    const isSec = !!(item.isSecret || c.isSecret);
+    const bgInfo = resolveItemBg(item, c);
+    const text = `🃏 Выбил в ШГШ Маркет: «${c.name}» (${serialText(item.num, c.supply, isSec)}) • ${c.rarity} • Фон: ${bgInfo.n}!`;
+    const shareLink = "https://t.me/share/url?url=" + encodeURIComponent(APP_SHARE_URL) + "&text=" + encodeURIComponent(text);
+
+    if (btnEl) { btnEl.disabled = true; btnEl.innerText = "⏳ Открываем чат..."; }
     try {
-        const cv = await buildBragCanvas(item, c);
-        const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
-        if (!blob) throw new Error('blob');
-        const text = "Моя карта «" + c.name + "» " + serialText(item.num, c.supply) + " в ШГШ Маркет! " + APP_SHARE_URL;
-        const file = new File([blob], "shgsh_card_" + c.id + "_" + item.num + ".png", { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], text: text, title: 'ШГШ Маркет' });
-        } else {
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = file.name;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            const link = "https://t.me/share/url?url=" + encodeURIComponent(APP_SHARE_URL) + "&text=" + encodeURIComponent(text);
-            if (tg.openTelegramLink) tg.openTelegramLink(link); else window.open(link, '_blank');
+        let opened = false;
+        try {
+            if (typeof tg.openTelegramLink === 'function') {
+                tg.openTelegramLink(shareLink);
+                opened = true;
+            }
+        } catch (e) {}
+        if (!opened) {
+            const win = window.open(shareLink, '_blank');
+            if (win) opened = true;
+        }
+        if (!opened) {
+            const copied = await copyTextFallback(text + " " + APP_SHARE_URL);
+            safeAlert(copied ? "📋 Текст о карте скопирован — вставь его в любой чат Telegram!" : (text + "\n" + APP_SHARE_URL));
         }
     } catch (e) {
-        if (!e || e.name !== 'AbortError') tg.showAlert("Не удалось подготовить картинку для шаринга.");
+        const copied = await copyTextFallback(text + " " + APP_SHARE_URL);
+        safeAlert(copied ? "📋 Текст скопирован в буфер обмена!" : "Не удалось открыть окно шаринга.");
     } finally {
         if (btnEl) { btnEl.disabled = false; btnEl.innerText = "📣 Похвалиться в чате"; }
     }
@@ -3304,15 +3754,19 @@ async function apiCall(endpoint, payload) {
 }
 
 async function notifyDrop(id) {
-    const card = CARDS.find(x => x.id === id);
-    const msg = "Разослать всем агентам уведомление о дропе «" + (card ? card.name : id) + "»?";
-    let ok;
-    if (typeof tg.showConfirm === 'function') ok = await new Promise(r => tg.showConfirm(msg, r));
-    else ok = confirm(msg);
-    if (!ok) return;
-    const data = await apiCall("/api/admin/notify-drop", { userId: user.id || OWNER_ID, cardId: id });
-    if (!data.ok) { tg.showAlert(data.error || "Не удалось запустить рассылку"); return; }
-    tg.showAlert("📢 Рассылка запущена! Получателей: " + data.recipients);
+    try {
+        const card = CARDS.find(x => x.id === id);
+        const msg = "Разослать всем агентам уведомление о дропе «" + (card ? card.name : id) + "»?";
+        let ok;
+        if (typeof tg.showConfirm === 'function') ok = await new Promise(r => tg.showConfirm(msg, r));
+        else ok = confirm(msg);
+        if (!ok) return;
+        const data = await apiCall("/api/admin/notify-drop", { userId: user.id || OWNER_ID, cardId: id });
+        if (!data || !data.ok) { safeAlert((data && data.error) || "Не удалось запустить рассылку"); return; }
+        safeAlert("📢 Рассылка запущена! Получателей: " + (data.recipients || 0));
+    } catch (e) {
+        safeAlert("Ошибка рассылки: " + (e.message || e));
+    }
 }
 
 async function toggleCardDrop(id) {
@@ -3338,14 +3792,17 @@ renderMyCards();
 renderOwnerDrops();
 renderMarket();
 syncWithServer().finally(maybeShowTutorial);
+requestAnimationFrame(() => { updateNavGlassPill(); updateSegGlassPill(); });
+window.addEventListener('load', () => { updateNavGlassPill(); updateSegGlassPill(); });
 
 </script>
 
-<div class="app-ver">ШГШ Маркет • v107</div>
+<div class="app-ver">ШГШ Маркет • v108</div>
 
 <div id="my-rank-bar" class="my-rank-bar hidden">Считаем твоё место…</div>
 
 <div class="nav">
+  <div class="nav-glass-pill" id="nav-glass-pill"></div>
   <div class="nav-item active" onclick="switchMain('shop', this)">🗂️ Архив</div>
   <div class="nav-item" onclick="switchMain('market', this)">⚖️ Маркет</div>
   <div class="nav-item" onclick="switchMain('top', this)">🏆 Рейтинг</div>
