@@ -932,6 +932,14 @@ select.inp option, .market-controls select option { background: #140e24; color: 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .card, .section-box, .modal-card, .nav, .header { background-color: rgba(18, 12, 32, 0.94); }
 }
+.card-art img, .unbox-art img, #unbox-img, .multi-thumb img, .pub-card-thumb img, .orbit-item img {
+  mix-blend-mode: normal !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+.card-art img { z-index: 2; }
+.card:hover .card-art img { transform: none; }
+.card-art::after { z-index: 1; }
 @media (prefers-reduced-motion: reduce) {
   .ambient-glow > div, .grid > .card, .tab.active, .nav-item.active, .modal-card { animation: none !important; }
 }
@@ -1254,6 +1262,166 @@ body::before {
   box-shadow: 0 6px 20px rgba(6, 182, 212, 0.35);
 }
 
+/* Поиск и быстрые чипы персонажей (без тяжёлого blur для 60 FPS) */
+.char-filter-wrap {
+  padding: 0 16px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+  z-index: 2;
+}
+.char-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.char-search-inp {
+  width: 100%;
+  background: linear-gradient(160deg, rgba(255,255,255,0.11), rgba(255,255,255,0.03)), rgba(12, 15, 30, 0.72);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 14px;
+  padding: 9px 34px 9px 12px;
+  color: #f8fafc;
+  font-size: 12.5px;
+  outline: none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+  transition: border-color 0.2s ease;
+}
+.char-search-inp:focus { border-color: rgba(103, 232, 249, 0.6); }
+.char-search-inp::placeholder { color: #94a3b8; }
+.char-search-clear {
+  position: absolute;
+  right: 8px;
+  background: rgba(255,255,255,0.12);
+  border: none;
+  color: #e2e8f0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 11px;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.char-search-clear.show { display: flex; }
+.char-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.char-chips::-webkit-scrollbar { display: none; }
+.char-chip {
+  flex-shrink: 0;
+  padding: 5px 11px;
+  border-radius: 14px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #cbd5e1;
+  background: linear-gradient(160deg, rgba(255,255,255,0.10), rgba(255,255,255,0.02));
+  border: 1px solid rgba(255,255,255,0.16);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.18s var(--lg-spring), background 0.2s ease, color 0.2s ease;
+}
+.char-chip:active { transform: scale(0.95); }
+.char-chip.active {
+  background: var(--lg-accent);
+  border-color: rgba(165, 243, 252, 0.65);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(6,182,212,0.28), inset 0 1px 0 rgba(255,255,255,0.45);
+}
+
+/* Выезжающие сеты в стиле Liquid Glass */
+.set-card {
+  background: linear-gradient(160deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03)), rgba(14, 17, 34, 0.72);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 18px;
+  padding: 11px 12px;
+  margin-bottom: 9px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.24);
+  transition: border-color 0.2s ease;
+}
+.set-card.set-done {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: linear-gradient(160deg, rgba(16,185,129,0.16), rgba(255,255,255,0.03)), rgba(14, 24, 30, 0.72);
+}
+.set-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.set-title { font-size: 13px; font-weight: 800; color: #f8fafc; line-height: 1.25; }
+.set-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+.set-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.set-count {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #e0f2fe;
+  background: rgba(6,182,212,0.18);
+  border: 0.5px solid rgba(103,232,249,0.38);
+  border-radius: 10px;
+  padding: 3px 8px;
+}
+.set-arrow { font-size: 12px; color: #94a3b8; transition: transform 0.22s var(--lg-spring); }
+.set-card.open .set-arrow { transform: rotate(180deg); color: #67e8f9; }
+.set-bar {
+  width: 100%; height: 5px; border-radius: 5px;
+  background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 8px;
+}
+.set-bar-fill {
+  height: 100%; border-radius: 5px;
+  background: var(--lg-accent);
+  transition: width 0.25s var(--lg-spring);
+}
+.set-drawer {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height 0.28s var(--lg-spring), opacity 0.22s ease, margin-top 0.22s ease;
+}
+.set-card.open .set-drawer {
+  max-height: 680px;
+  opacity: 1;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 0.5px solid rgba(255,255,255,0.12);
+}
+.set-req-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  margin-bottom: 5px;
+  border-radius: 11px;
+  font-size: 11.5px;
+  background: rgba(255,255,255,0.04);
+  border: 0.5px solid rgba(255,255,255,0.08);
+}
+.set-req-row.owned {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(52, 211, 153, 0.32);
+}
+.set-req-name { color: #f8fafc; font-weight: 600; flex: 1; min-width: 0; }
+.set-req-file { font-size: 10px; color: #94a3b8; flex-shrink: 0; }
+
+.card-art img, .unbox-art img, #unbox-img, .multi-thumb img, .pub-card-thumb img, .orbit-item img {
+  mix-blend-mode: normal !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+.card-art img { z-index: 2; }
+.card:hover .card-art img { transform: none; }
+.card-art::after { z-index: 1; }
 @media (prefers-reduced-motion: reduce) {
   body::before { animation: none !important; }
 }
@@ -1290,6 +1458,13 @@ body::before {
     <div class="tab" onclick="filterShop('Легендарная', this)">Легендарные</div>
     <div class="tab" onclick="filterShop('Мифическая', this)">Мифические</div>
 </div>
+<div class="char-filter-wrap">
+  <div class="char-search-box">
+    <input class="char-search-inp" id="shop-search" placeholder="🔍 Поиск по персонажу или названию..." oninput="setCharSearch('shop', this.value)">
+    <button type="button" class="char-search-clear" id="shop-search-clear" onclick="clearCharSearch('shop')">✕</button>
+  </div>
+  <div class="char-chips" id="shop-char-chips"></div>
+</div>
 <div class="grid" id="shop-grid"></div>
 </div>
 
@@ -1299,6 +1474,13 @@ body::before {
     <div class="tab" onclick="filterMarket('rare_num', this)">Редкие номера 👑🔥</div>
     <div class="tab" onclick="filterMarket('cheap', this)">Дешевле</div>
     <div class="tab" onclick="filterMarket('mine', this)">Мои лоты</div>
+  </div>
+  <div class="char-filter-wrap">
+    <div class="char-search-box">
+      <input class="char-search-inp" id="market-search" placeholder="🔍 Поиск лота по персонажу..." oninput="setCharSearch('market', this.value)">
+      <button type="button" class="char-search-clear" id="market-search-clear" onclick="clearCharSearch('market')">✕</button>
+    </div>
+    <div class="char-chips" id="market-char-chips"></div>
   </div>
   <div class="grid" id="market-grid"></div>
 </div>
@@ -1358,6 +1540,14 @@ body::before {
   <div class="tabs" style="padding-top:2px; padding-bottom:10px;">
     <div class="tab" onclick="switchSubProfile('sets', this)">🧩 Сеты</div>
     <div class="tab hidden" id="tab-owner" onclick="switchSubProfile('owner', this)">👑 Сейф автора</div>
+  </div>
+
+  <div class="char-filter-wrap" id="collection-filter-wrap">
+    <div class="char-search-box">
+      <input class="char-search-inp" id="col-search" placeholder="🔍 Поиск в коллекции по персонажу..." oninput="setCharSearch('col', this.value)">
+      <button type="button" class="char-search-clear" id="col-search-clear" onclick="clearCharSearch('col')">✕</button>
+    </div>
+    <div class="char-chips" id="col-char-chips"></div>
   </div>
 
   <div class="grid" id="my-cards-grid"></div>
@@ -1710,21 +1900,39 @@ r -= b.c;
 return list[0];
 }
 function removeWhiteBg(imgEl) {
-const c = document.createElement('canvas');
-const ctx = c.getContext('2d');
-c.width = imgEl.naturalWidth;
-c.height = imgEl.naturalHeight;
-if (!c.width || !c.height) return;
-ctx.drawImage(imgEl, 0, 0);
-const imgData = ctx.getImageData(0, 0, c.width, c.height);
-const d = imgData.data;
-for (let i = 0; i < d.length; i += 4) {
-if (d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235) {
-d[i + 3] = 0;
-}
-}
-ctx.putImageData(imgData, 0, 0);
-imgEl.src = c.toDataURL('image/png');
+  // Если файл уже PNG или не загружен — не трогаем пиксели, чтобы не проедать белые рубашки
+  if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
+  if (/\.png(\?|$)/i.test(imgEl.src) || imgEl.src.startsWith('data:image/svg')) return;
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d');
+  c.width = imgEl.naturalWidth;
+  c.height = imgEl.naturalHeight;
+  ctx.drawImage(imgEl, 0, 0);
+  const imgData = ctx.getImageData(0, 0, c.width, c.height);
+  const d = imgData.data;
+  const w = c.width, h = c.height;
+  // Проверяем углы: если есть прозрачность, фон уже вырезан
+  const corners = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + (w - 1)) * 4];
+  const isOpaqueWhite = (idx) => d[idx + 3] > 245 && d[idx] > 235 && d[idx + 1] > 235 && d[idx + 2] > 235;
+  if (!corners.some(isOpaqueWhite)) return;
+  // Удаляем белый фон только от границ (flood-fill), не затрагивая белые рубашки внутри
+  const visited = new Uint8Array(w * h);
+  const stack = [0, w - 1, (h - 1) * w, h * w - 1];
+  while (stack.length) {
+    const pos = stack.pop();
+    if (visited[pos]) continue;
+    visited[pos] = 1;
+    const idx = pos * 4;
+    if (!isOpaqueWhite(idx)) continue;
+    d[idx + 3] = 0;
+    const x = pos % w, y = (pos / w) | 0;
+    if (x > 0) stack.push(pos - 1);
+    if (x < w - 1) stack.push(pos + 1);
+    if (y > 0) stack.push(pos - w);
+    if (y < h - 1) stack.push(pos + w);
+  }
+  ctx.putImageData(imgData, 0, 0);
+  imgEl.src = c.toDataURL('image/png');
 }
 function attachSmartImg(img, fb, imgSrc) {
 const tries = imgSrc === 'secret.png'
@@ -1799,6 +2007,70 @@ card.append(art, body);
 return card;
 }
 const RARITY_ORDER = { "Редкая": 1, "Эпическая": 2, "Легендарная": 3, "Мифическая": 4 };
+
+const CHAR_CHIPS = [
+  { key: "", label: "Все" },
+  { key: "дима", label: "Дима" },
+  { key: "ксюш", label: "Ксюша" },
+  { key: "наташ", label: "Наташа" },
+  { key: "камран", label: "Камран" },
+  { key: "дерзк", label: "Дерзкий" },
+  { key: "игор", label: "Игорь" },
+  { key: "полин", label: "Полина" },
+  { key: "рита", label: "Рита" },
+  { key: "мила", label: "Мила" },
+  { key: "вачик", label: "Вачик" },
+  { key: "алён", label: "Алёна" },
+  { key: "гладенко", label: "Гладенко" }
+];
+let activeShopRarity = 'Все';
+const charFilters = {
+  shop: { q: '', chip: '' },
+  market: { q: '', chip: '' },
+  col: { q: '', chip: '' }
+};
+
+function matchesCharFilter(cardName, scope) {
+    const f = charFilters[scope];
+    if (!f) return true;
+    const text = String(cardName || '').toLowerCase();
+    if (f.chip && !text.includes(f.chip)) return false;
+    if (f.q && !text.includes(f.q)) return false;
+    return true;
+}
+function renderCharChips(scope) {
+    const box = document.getElementById(scope + '-char-chips');
+    if (!box) return;
+    const activeChip = charFilters[scope].chip;
+    box.innerHTML = '';
+    CHAR_CHIPS.forEach(ch => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'char-chip' + (activeChip === ch.key ? ' active' : '');
+        b.innerText = ch.label;
+        b.onclick = () => {
+            charFilters[scope].chip = ch.key;
+            renderCharChips(scope);
+            if (scope === 'shop') renderShop(activeShopRarity);
+            else if (scope === 'market') renderMarket();
+            else if (scope === 'col') renderMyCards();
+        };
+        box.appendChild(b);
+    });
+}
+function setCharSearch(scope, val) {
+    charFilters[scope].q = String(val || '').trim().toLowerCase();
+    const clr = document.getElementById(scope + '-search-clear');
+    if (clr) clr.classList.toggle('show', charFilters[scope].q.length > 0);
+    if (scope === 'shop') renderShop(activeShopRarity);
+    else if (scope === 'market') renderMarket();
+    else if (scope === 'col') renderMyCards();
+}
+function clearCharSearch(scope) {
+    const inp = document.getElementById(scope + '-search');
+    if (inp) inp.value = '';
+    setCharSearch(scope, '');
+}
 
 function renderCases() {
     const grid = document.getElementById('cases-grid');
@@ -2122,13 +2394,21 @@ async function sellSecretToBank(uid) {
     tg.showAlert("⚡ Артефакт сдан в Банк ШГШ! Начислено +" + data.reward + " ⚡");
 }
 
-function renderShop(filter = 'Все') {
+function renderShop(filter = activeShopRarity) {
+    activeShopRarity = filter || 'Все';
     const grid = document.getElementById('shop-grid');
     grid.innerHTML = '';
-    CARDS
-.filter(c => !c.locked && (!filter || filter === 'Все' || filter === 'all' || c.rarity === filter))
-        .sort((a, b) => a.id - b.id)
-        .forEach((c, idx) => {
+    const list = CARDS
+        .filter(c => !c.locked && (!activeShopRarity || activeShopRarity === 'Все' || activeShopRarity === 'all' || c.rarity === activeShopRarity) && matchesCharFilter(c.name, 'shop'))
+        .sort((a, b) => a.id - b.id);
+    if (list.length === 0) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'grid-column:span 2; text-align:center; color:#94a3b8; padding:26px 10px; font-size:13px;';
+        empty.innerText = 'Карты по этому запросу не найдены.';
+        grid.appendChild(empty);
+        return;
+    }
+    list.forEach((c, idx) => {
             const isTop = (c.rarity === "Легендарная" || c.rarity === "Мифическая");
             const el = makeCardEl(
                 RARITY_BASE_BG[c.rarity],
@@ -2275,7 +2555,7 @@ function renderMarket() {
     // УРОВЕНЬ 1: Каталог папок по каждой отдельной модели NFT
     if (!activeMarketModelId) {
         const visible = applyMarketFilters(marketListings);
-        const modelsWithLots = CARDS.filter(c => visible.some(l => l.cardId === c.id));
+        const modelsWithLots = CARDS.filter(c => matchesCharFilter(c.name, 'market') && visible.some(l => l.cardId === c.id)).sort((a, b) => a.id - b.id);
         if (modelsWithLots.length === 0) {
             const empty = document.createElement('div');
             empty.style.cssText = 'grid-column:span 2; text-align:center; color:#8890a0; padding:30px 10px; font-size:13px;';
@@ -2751,7 +3031,17 @@ async function syncWithServer() {
 function renderMyCards() {
 const grid = document.getElementById('my-cards-grid');
 grid.innerHTML = '';
-myInventory.forEach((item, idx) => {
+const filtered = myInventory.filter(item => {
+    const c = getCardMeta(item.cardId);
+    return c && matchesCharFilter(c.name, 'col');
+});
+if (filtered.length === 0) {
+    const empty = document.createElement('div');
+    empty.style.cssText = 'grid-column:span 2; text-align:center; color:#94a3b8; padding:24px 10px; font-size:13px;';
+    empty.innerText = myInventory.length ? 'Нет карт под выбранный фильтр.' : 'Сейф пока пуст — открой кейс или купи карту в «Архиве»!';
+    grid.appendChild(empty);
+}
+filtered.forEach((item, idx) => {
 const c = getCardMeta(item.cardId);
 if (!c) return;
 const isSec = !!(item.isSecret || c.isSecret);
@@ -3132,22 +3422,79 @@ function renderAchievements() {
     if (cntEl) cntEl.innerText = `${claimedAchs.length}/${ACH_LIST.length}`;
 }
 
+const expandedSets = new Set();
+
+function findCardsByKeywords(words) {
+    return CARDS
+        .filter(c => {
+            const n = c.name.toLowerCase();
+            return words.some(w => n.includes(w));
+        })
+        .sort((a, b) => a.id - b.id)
+        .map(c => c.id);
+}
+
 function renderSets() {
-const owned = new Set(myInventory.map(x => x.cardId));
-const sets = [
-{ name:"Любовный треугольник (Дима + Ксюша + Наташа)", req:[7,3,1] },
-{ name:"Семья и авторитет (Камран х2)", req:[8,14] },
-{ name:"Королевы школы", req:[15,11,16] }
-];
-const box = document.getElementById('sub-sets');
-box.innerHTML = '';
-sets.forEach(s => {
-const have = s.req.filter(id => owned.has(id)).length;
-const row = document.createElement('div');
-row.className = 'ach-card';
-row.innerText = s.name + ": " + have + " / " + s.req.length;
-box.appendChild(row);
-});
+    const owned = new Set(myInventory.map(x => x.cardId));
+    const sets = [
+        { id: "tri", name: "Дима, Ксюша и Наташа (все карты)", req: findCardsByKeywords(["дима", "ксюш", "наташ"]) },
+        { id: "dima", name: "Досье Димы", req: findCardsByKeywords(["дима"]) },
+        { id: "ksyusha", name: "Досье Ксюши", req: findCardsByKeywords(["ксюш"]) },
+        { id: "girls", name: "Подруги: Полина и Рита", req: findCardsByKeywords(["полин", "рита"]) },
+        { id: "boys", name: "Компания: Камран, Дерзкий и Игорь", req: findCardsByKeywords(["камран", "дерзк", "игор"]) },
+        { id: "school_new", name: "Новые дела «Школьного архива» (#41–#46)", req: [41, 42, 43, 44, 45, 46] },
+        { id: "kamran_core", name: "Семья и авторитет (Камран)", req: [9, 10, 11] },
+        { id: "elite", name: "Элита ШГШ (Легендарные и Мифические)", req: CARDS.filter(c => c.id <= 16 && (c.rarity === "Легендарная" || c.rarity === "Мифическая")).map(c => c.id) }
+    ];
+    const box = document.getElementById('sub-sets');
+    if (!box) return;
+    box.innerHTML = '';
+
+    sets.forEach(s => {
+        const reqCards = s.req.map(id => getCardMeta(id)).filter(Boolean);
+        const have = reqCards.filter(c => owned.has(c.id)).length;
+        const total = reqCards.length;
+        const done = total > 0 && have >= total;
+        const pct = total > 0 ? Math.round((have / total) * 100) : 0;
+
+        const card = document.createElement('div');
+        card.className = 'set-card' + (done ? ' set-done' : '') + (expandedSets.has(s.id) ? ' open' : '');
+
+        const head = document.createElement('div');
+        head.className = 'set-head';
+        const left = document.createElement('div');
+        left.innerHTML = `<div class="set-title">${done ? '✅ ' : '🧩 '}${s.name}</div><div class="set-sub">${done ? 'Сет полностью собран!' : 'Нажми, чтобы увидеть нужные карты'}</div>`;
+        const right = document.createElement('div');
+        right.className = 'set-right';
+        right.innerHTML = `<span class="set-count">${have} / ${total}</span><span class="set-arrow">▾</span>`;
+        head.append(left, right);
+
+        const bar = document.createElement('div');
+        bar.className = 'set-bar';
+        const fill = document.createElement('div');
+        fill.className = 'set-bar-fill';
+        fill.style.width = pct + '%';
+        bar.appendChild(fill);
+
+        const drawer = document.createElement('div');
+        drawer.className = 'set-drawer';
+        reqCards.forEach(c => {
+            const has = owned.has(c.id);
+            const r = document.createElement('div');
+            r.className = 'set-req-row' + (has ? ' owned' : '');
+            r.innerHTML = `<span>${has ? '✅' : '❌'}</span><span class="set-req-name">${c.name}</span><span class="set-req-file">FILE #${String(c.id).padStart(2, '0')} • ${c.rarity}</span>`;
+            drawer.appendChild(r);
+        });
+
+        head.onclick = () => {
+            if (expandedSets.has(s.id)) expandedSets.delete(s.id);
+            else expandedSets.add(s.id);
+            card.classList.toggle('open');
+        };
+
+        card.append(head, bar, drawer);
+        box.appendChild(card);
+    });
 }
 async function activatePromo() {
     const code = document.getElementById('promo-input').value.trim().toUpperCase();
@@ -3353,10 +3700,13 @@ function switchSubProfile(sub, el) {
 document.querySelectorAll('#page-profile .tg-seg-tab, #page-profile .tabs .tab').forEach(t => t.classList.remove('active'));
 if (el) el.classList.add('active');
 document.getElementById('my-cards-grid').classList.toggle('hidden', sub !== 'cards');
+const colFilter = document.getElementById('collection-filter-wrap');
+if (colFilter) colFilter.classList.toggle('hidden', sub !== 'cards');
 document.getElementById('sub-ach').classList.toggle('hidden', sub !== 'ach');
 document.getElementById('sub-sets').classList.toggle('hidden', sub !== 'sets');
 document.getElementById('sub-owner').classList.toggle('hidden', sub !== 'owner');
 if (sub === 'ach') renderAchievements();
+if (sub === 'sets') renderSets();
 requestAnimationFrame(updateSegGlassPill);
 }
 function closeModal(e) { if (!e || e.target.id === 'modal-bg') document.getElementById('modal-bg').classList.add('hidden'); }
@@ -3821,6 +4171,9 @@ async function toggleCardDrop(id) {
     }
 }
 
+renderCharChips('shop');
+renderCharChips('market');
+renderCharChips('col');
 renderCases();
 renderShop('Все');
 renderMyCards();
@@ -3832,7 +4185,7 @@ window.addEventListener('load', () => { updateNavGlassPill(); updateSegGlassPill
 
 </script>
 
-<div class="app-ver">ШГШ Маркет • v110</div>
+<div class="app-ver">ШГШ Маркет • v111</div>
 
 <div id="my-rank-bar" class="my-rank-bar hidden">Считаем твоё место…</div>
 
