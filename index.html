@@ -338,16 +338,16 @@ body {
   box-shadow: 0 6px 20px rgba(139,92,246,0.45), inset 0 1px 0 rgba(255,255,255,0.45);
   animation: tabPop 0.35s var(--ease);
 }
-@keyframes tabPop { 0% { transform: scale(0.9); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
+@keyframes tabPop { 0% { opacity: 0.85; } 100% { opacity: 1; } }
 
 /* Плавное появление страниц и подразделов */
 #page-shop:not(.hidden), #page-market:not(.hidden), #page-top:not(.hidden), #page-profile:not(.hidden),
 #my-cards-grid:not(.hidden), #sub-ach:not(.hidden), #sub-sets:not(.hidden), #sub-owner:not(.hidden) {
-  animation: pageIn 0.38s var(--ease);
+  animation: pageIn 0.22s var(--ease);
 }
-@keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.grid > .card { animation: cardIn 0.45s var(--ease) backwards; }
-@keyframes cardIn { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes pageIn { from { opacity: 0; } to { opacity: 1; } }
+.grid > .card { animation: none; }
+@keyframes cardIn { from { opacity: 0; } to { opacity: 1; } }
 
 /* Карточки */
 .card {
@@ -474,9 +474,9 @@ select.inp option, .market-controls select option { background: #140e24; color: 
   border: 0.5px solid var(--glass-edge-hi); border-radius: 30px; color: var(--text);
   box-shadow: 0 20px 44px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.25);
   max-height: calc(100vh - 40px - var(--sat) - var(--sab)); overflow-y: auto;
-  animation: sheetIn 0.35s var(--ease);
+  animation: sheetIn 0.24s var(--ease);
 }
-@keyframes sheetIn { from { opacity: 0; transform: translateY(24px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes sheetIn { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
 .modal-card h3 { color: var(--text); letter-spacing: -0.3px; }
 .modal-card p { color: var(--text-dim) !important; }
 .modal-card b[style*="ffd700"] { color: var(--lavender) !important; }
@@ -936,7 +936,7 @@ select.inp option, .market-controls select option { background: #140e24; color: 
   .ambient-glow > div, .grid > .card, .tab.active, .nav-item.active, .modal-card { animation: none !important; }
 }
 /* =====================================================================
-   APPLE LIQUID GLASS (iOS) // v109 — Фиолетовый + Бирюзовый + Линзы
+   APPLE LIQUID GLASS (iOS) // v110 — Фиолетовый + Бирюзовый + Линзы
    ===================================================================== */
 :root {
   --lg-bg: #05070e;
@@ -946,7 +946,7 @@ select.inp option, .market-controls select option { background: #140e24; color: 
   --lg-teal-soft: #14b8a6;
   --lg-cyan-hi: #67e8f9;
   --lg-accent: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%);
-  --lg-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --lg-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --lg-blur: blur(36px) saturate(210%) brightness(1.08);
   --lg-blur-lite: blur(14px) saturate(160%);
   --lg-border: rgba(255, 255, 255, 0.26);
@@ -1155,7 +1155,7 @@ body::before {
     inset 0 -1.5px 0 rgba(0, 0, 0, 0.25),
     0 0 18px rgba(6, 182, 212, 0.34),
     0 0 14px rgba(139, 92, 246, 0.28);
-  transition: transform 0.42s var(--lg-spring), width 0.35s var(--lg-spring);
+  transition: transform 0.28s var(--lg-spring), width 0.24s var(--lg-spring);
   will-change: transform, width;
 }
 .nav-item {
@@ -1209,7 +1209,7 @@ body::before {
     inset 0 0 14px rgba(255, 255, 255, 0.14),
     inset 0 -1px 0 rgba(0, 0, 0, 0.25),
     0 0 14px rgba(6, 182, 212, 0.28);
-  transition: transform 0.42s var(--lg-spring), width 0.35s var(--lg-spring), opacity 0.22s ease;
+  transition: transform 0.28s var(--lg-spring), width 0.24s var(--lg-spring), opacity 0.2s ease;
   will-change: transform, width;
 }
 .tg-seg-tab {
@@ -1263,7 +1263,7 @@ body::before {
 
 <div class="header">
   <div class="user-box">
-    <div class="avatar" id="u-ava">А</div>
+    <div class="avatar" id="u-ava" onclick="openPublicProfile(user.id || OWNER_ID)">А</div>
     <div>
       <div class="u-name"><span id="u-name">Агент ШГШ</span> <span id="equipped-badge"></span></div>
       <div class="u-sub" id="u-role">Досье агента</div>
@@ -2127,7 +2127,7 @@ function renderShop(filter = 'Все') {
     grid.innerHTML = '';
     CARDS
 .filter(c => !c.locked && (!filter || filter === 'Все' || filter === 'all' || c.rarity === filter))
-        .sort((a, b) => (RARITY_ORDER[a.rarity] || 99) - (RARITY_ORDER[b.rarity] || 99))
+        .sort((a, b) => a.id - b.id)
         .forEach((c, idx) => {
             const isTop = (c.rarity === "Легендарная" || c.rarity === "Мифическая");
             const el = makeCardEl(
@@ -2538,7 +2538,10 @@ async function openPublicProfile(targetId) {
         }
 
         const p = data.profile;
-        const topCards = (p.topCards || []).map(normalizeItem);
+        const pts = Number(p.score ?? p.points ?? 0);
+        const rawTop = Array.isArray(p.topCards) && p.topCards.length ? p.topCards : (Array.isArray(p.showcase) ? p.showcase : []);
+        const topCards = rawTop.map(normalizeItem);
+        const cardsCnt = Number(p.cardsCount ?? topCards.length ?? 0);
         box.innerHTML = '';
 
         const orbit = document.createElement('div');
@@ -2581,8 +2584,8 @@ async function openPublicProfile(targetId) {
         stats.className = 'tg-stats-bar';
         stats.innerHTML = `
           <div class="tg-stat-cell"><div class="tg-stat-num">${p.rank ? '#' + p.rank : '—'}</div><div class="tg-stat-lbl">место</div></div>
-          <div class="tg-stat-cell"><div class="tg-stat-num">${p.score || 0}</div><div class="tg-stat-lbl">очков</div></div>
-          <div class="tg-stat-cell"><div class="tg-stat-num">${p.cardsCount || 0}</div><div class="tg-stat-lbl">карт</div></div>
+          <div class="tg-stat-cell"><div class="tg-stat-num">${pts}</div><div class="tg-stat-lbl">очков</div></div>
+          <div class="tg-stat-cell"><div class="tg-stat-num">${cardsCnt}</div><div class="tg-stat-lbl">карт</div></div>
         `;
 
         box.append(orbit, nm, sub, stats);
@@ -3829,7 +3832,7 @@ window.addEventListener('load', () => { updateNavGlassPill(); updateSegGlassPill
 
 </script>
 
-<div class="app-ver">ШГШ Маркет • v109</div>
+<div class="app-ver">ШГШ Маркет • v110</div>
 
 <div id="my-rank-bar" class="my-rank-bar hidden">Считаем твоё место…</div>
 
