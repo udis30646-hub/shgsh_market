@@ -936,7 +936,7 @@ select.inp option, .market-controls select option { background: #140e24; color: 
   .ambient-glow > div, .grid > .card, .tab.active, .nav-item.active, .modal-card { animation: none !important; }
 }
 /* =====================================================================
-   APPLE LIQUID GLASS (iOS) // v108 — Фиолетовый + Бирюзовый + Линзы
+   APPLE LIQUID GLASS (iOS) // v109 — Фиолетовый + Бирюзовый + Линзы
    ===================================================================== */
 :root {
   --lg-bg: #05070e;
@@ -948,6 +948,7 @@ select.inp option, .market-controls select option { background: #140e24; color: 
   --lg-accent: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%);
   --lg-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --lg-blur: blur(36px) saturate(210%) brightness(1.08);
+  --lg-blur-lite: blur(14px) saturate(160%);
   --lg-border: rgba(255, 255, 255, 0.26);
   --lg-border-card: rgba(255, 255, 255, 0.20);
   --lg-shadow-lens:
@@ -955,10 +956,7 @@ select.inp option, .market-controls select option { background: #140e24; color: 
     inset 0 0 18px rgba(255, 255, 255, 0.10),
     inset 0 -1.5px 0 rgba(0, 0, 0, 0.28),
     0 18px 40px rgba(0, 0, 0, 0.45);
-  --lg-shadow-card:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.36),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.24),
-    0 12px 28px rgba(0, 0, 0, 0.38);
+  --lg-shadow-card: 0 6px 16px rgba(0, 0, 0, 0.36);
 }
 
 html { background: var(--lg-bg); }
@@ -970,7 +968,7 @@ body {
 body::before {
   content: "";
   position: fixed;
-  inset: -14%;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
   background:
@@ -980,18 +978,17 @@ body::before {
     radial-gradient(46% 44% at 84% 82%, rgba(139, 92, 246, 0.42) 0%, transparent 72%),
     radial-gradient(60% 50% at 50% 48%, rgba(79, 70, 229, 0.18) 0%, transparent 70%),
     #05070e;
-  will-change: transform;
-  animation: lgMeshBreathe 22s ease-in-out infinite alternate;
-}
-@keyframes lgMeshBreathe {
-  0%   { transform: translate3d(0%, 0%, 0) scale(1); }
-  50%  { transform: translate3d(-2.5%, 2%, 0) scale(1.05); }
-  100% { transform: translate3d(2.5%, -2%, 0) scale(1.03); }
 }
 
-/* Сильное матовое преломление ТОЛЬКО на фиксированных/поверхностных слоях */
-.header, .nav, .nav-glass-pill, .tg-seg-tabs, .seg-glass-pill,
-.modal-bg, .modal-card, #tutorial-overlay, #unbox-overlay, #case-anim-overlay, .my-rank-bar {
+/* Лёгкий blur на постоянных фиксированных панелях (для плавного скролла 60 FPS) */
+.header, .nav, .my-rank-bar {
+  backdrop-filter: var(--lg-blur-lite) !important;
+  -webkit-backdrop-filter: var(--lg-blur-lite) !important;
+}
+
+/* Сильное матовое преломление на модалках, оверлеях и переключателях */
+.nav-glass-pill, .tg-seg-tabs, .seg-glass-pill,
+.modal-bg, .modal-card, #tutorial-overlay, #unbox-overlay, #case-anim-overlay {
   backdrop-filter: var(--lg-blur) !important;
   -webkit-backdrop-filter: var(--lg-blur) !important;
 }
@@ -1031,10 +1028,20 @@ body::before {
 .bal-pill:active { transform: scale(0.95); }
 
 /* Многослойное стекло для прокручиваемых карточек, кейсов и панелей */
+#page-shop, #page-market, #page-profile, .grid {
+  touch-action: pan-y;
+}
 .card, .case-card, .section-box, .tg-stats-bar {
   background: linear-gradient(165deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.03) 55%, rgba(6,182,212,0.04) 100%), rgba(12, 15, 30, 0.62);
   border: 1px solid var(--lg-border-card);
   box-shadow: var(--lg-shadow-card);
+}
+.card {
+  contain: layout style;
+  transition: none !important;
+}
+.card:active {
+  transform: none;
 }
 .card-body {
   background: linear-gradient(180deg, rgba(12,15,30,0.68), rgba(8,10,22,0.82));
@@ -1044,6 +1051,10 @@ body::before {
   background: linear-gradient(160deg, rgba(255,255,255,0.16), rgba(10,12,24,0.72));
   border: 1px solid rgba(255,255,255,0.24);
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
+  font-size: 8.5px;
+  padding: 2.5px 6px;
+  letter-spacing: 0.15px;
+  border-radius: 7px;
 }
 .badge-gold {
   background: var(--lg-accent);
@@ -1468,12 +1479,12 @@ const RARITY_BASE_BG = {
 "Мистический": "linear-gradient(135deg, #070812 0%, #0d3b38 48%, #c9972b 100%)"
 };
 const KNOWN_BG_STYLES = {
-  "Базовый сталь": { g: "linear-gradient(135deg, #2b2d42, #1a1c29)", c: 40, glow: "rgba(148,163,184,0.28)" },
-  "Ночной ковыль": { g: "linear-gradient(135deg, #353b56, #8d99ae)", c: 25, glow: "rgba(141,153,174,0.36)" },
-  "Неоновый рассвет": { g: "linear-gradient(135deg, #7209b7, #3a0ca3)", c: 20, glow: "rgba(168,85,247,0.45)" },
-  "Морозный стакан": { g: "linear-gradient(135deg, #4cc9f0, #4361ee)", c: 10, glow: "rgba(76,201,240,0.48)" },
-  "Золотой закат": { g: "linear-gradient(135deg, #f77f00, #fcbf49)", c: 5, glow: "rgba(252,191,73,0.52)" },
-  "Космическая сингулярность": { g: "linear-gradient(135deg, #070812 0%, #0d3b38 48%, #c9972b 100%)", c: 0.003, glow: "rgba(251,191,36,0.55)" }
+  "Базовый сталь": { g: "linear-gradient(135deg, #334155 0%, #1e293b 55%, #0f172a 100%)", c: 40, glow: "rgba(148,163,184,0.38)" },
+  "Ночной ковыль": { g: "linear-gradient(135deg, #475569 0%, #64748b 50%, #1e293b 100%)", c: 25, glow: "rgba(148,163,184,0.44)" },
+  "Неоновый рассвет": { g: "linear-gradient(135deg, #ec4899 0%, #8b5cf6 50%, #3b0764 100%)", c: 20, glow: "rgba(217,70,239,0.55)" },
+  "Морозный стакан": { g: "linear-gradient(135deg, #67e8f9 0%, #06b6d4 45%, #3b82f6 100%)", c: 10, glow: "rgba(34,211,238,0.58)" },
+  "Золотой закат": { g: "linear-gradient(135deg, #fde047 0%, #f59e0b 52%, #b45309 100%)", c: 5, glow: "rgba(251,191,36,0.62)" },
+  "Космическая сингулярность": { g: "linear-gradient(135deg, #070812 0%, #0d3b38 48%, #c9972b 100%)", c: 0.003, glow: "rgba(251,191,36,0.68)" }
 };
 const BACKGROUNDS = {
 "Редкая": [
@@ -1554,7 +1565,15 @@ const CARDS = [
     {id:37, name:"Ксюша: Королева драмы", rarity:"Мифическая", supply:10, left:10, stars:450, glad:1750, img:"card_37.png", locked:true},
     {id:38, name:"Дерзкий: Срыв урока", rarity:"Редкая", supply:500, left:500, stars:39, glad:130, img:"card_38.png", locked:true},
     {id:39, name:"Наташа и Рита: Разговор по душам", rarity:"Эпическая", supply:250, left:250, stars:92, glad:295, img:"card_39.png", locked:true},
-    {id:40, name:"Агент Гладенко: Легенда ШГШ", rarity:"Мифическая", supply:5, left:5, stars:600, glad:2500, img:"card_40.png", locked:true}
+    {id:40, name:"Агент Гладенко: Легенда ШГШ", rarity:"Мифическая", supply:5, left:5, stars:600, glad:2500, img:"card_40.png", locked:true},
+
+    // === ДОПОЛНЕНИЕ «ШКОЛЬНЫЙ АРХИВ» (#41 — #46) ===
+    {id:41, name:"Дима: Забытая сменка", rarity:"Редкая", supply:500, left:500, stars:35, glad:120, img:"card_41.png", desc:"План «проскочить мимо вахты» провалился на старте. Приходится спасать ситуацию запасным пакетом из рюкзака, пока не заметил директор."},
+    {id:42, name:"Ксюша: Конспект за 5 минут", rarity:"Редкая", supply:500, left:500, stars:35, glad:120, img:"card_42.png", desc:"До звонка на контрольную остаётся три минуты, но идеальный почерк и цветные маркеры творят настоящую магию."},
+    {id:43, name:"Дерзкий: Опоздал на первый", rarity:"Редкая", supply:500, left:500, stars:35, glad:120, img:"card_43.png", desc:"Зашёл в класс ровно через пятнадцать минут после звонка с таким видом, будто это урок начался слишком рано."},
+    {id:44, name:"Камран: Перекус на задней парте", rarity:"Редкая", supply:500, left:500, stars:35, glad:120, img:"card_44.png", desc:"Главное правило выживания на шестом уроке — открывать упаковку строго под кашель соседа по парте."},
+    {id:45, name:"Игорь: Очередь в столовку", rarity:"Редкая", supply:500, left:500, stars:35, glad:120, img:"card_45.png", desc:"Главная битва дня начинается со звонком на большую перемену. Кто первым добежал до буфета — того и свежая пицца."},
+    {id:46, name:"Полина и Рита: Секрет у шкафчиков", rarity:"Редкая", supply:500, left:500, stars:38, glad:125, img:"card_46.png", desc:"Если они перешёптываются в коридоре и хитро переглядываются — значит, в классе скоро появится новая новость."}
 ];
 
 const SECRET_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
@@ -1583,7 +1602,7 @@ const SECRET_CARD = {
 
 const CASES = [
     {
-        id: "school", icon: "🎒", name: "Школьный архив", range: [1, 16], stars: 69, glad: 240, hasSecret: true,
+        id: "school", icon: "🎒", name: "Школьный архив", range: [1, 16], extraIds: [41, 42, 43, 44, 45, 46], rangeLabel: "#1–#16, #41–#46", stars: 69, glad: 240, hasSecret: true,
         odds: [
             { rarity: "Редкая", pct: "87.497%" },
             { rarity: "Эпическая", pct: "10.5%" },
@@ -1620,6 +1639,10 @@ const CASES = [
         ]
     }
 ];
+
+function isCardInCase(cardId, cs) {
+    return (cardId >= cs.range[0] && cardId <= cs.range[1]) || (Array.isArray(cs.extraIds) && cs.extraIds.includes(cardId));
+}
 
 function getCardMeta(cardId) {
     if (Number(cardId) === SECRET_CARD.id) return SECRET_CARD;
@@ -1782,7 +1805,7 @@ function renderCases() {
     if (!grid) return;
     grid.innerHTML = '';
     CASES.forEach(cs => {
-        const cards = CARDS.filter(c => c.id >= cs.range[0] && c.id <= cs.range[1]);
+        const cards = CARDS.filter(c => isCardInCase(c.id, cs));
         const unlocked = cards.filter(c => !c.locked);
         const isLocked = unlocked.length === 0;
         const leftSum = unlocked.reduce((a, c) => a + (c.left || 0), 0);
@@ -1792,7 +1815,8 @@ function renderCases() {
 
         const top = document.createElement('div');
         top.className = 'case-top';
-        top.innerHTML = `<span class="case-icon">${cs.icon}</span><span class="case-range">#${cs.range[0]}–#${cs.range[1]}</span>`;
+        const rLbl = cs.rangeLabel || `#${cs.range[0]}–#${cs.range[1]}`;
+        top.innerHTML = `<span class="case-icon">${cs.icon}</span><span class="case-range">${rLbl}</span>`;
 
         const info = document.createElement('div');
         info.innerHTML = `<div class="case-name">${cs.name}</div><div class="case-sub">${isLocked ? '🔒 Ждёт открытия дропа' : (cs.hasSecret ? '✨ Есть секрет 0.003%' : 'Остаток: ' + leftSum + ' шт.')}</div>`;
@@ -1850,7 +1874,7 @@ function renderCases() {
 function openCaseOddsModal(caseId) {
     const cs = CASES.find(x => x.id === caseId);
     if (!cs) return;
-    const cards = CARDS.filter(c => c.id >= cs.range[0] && c.id <= cs.range[1]);
+    const cards = CARDS.filter(c => isCardInCase(c.id, cs));
     const box = document.getElementById('modal-content');
     box.innerHTML = '';
 
@@ -1858,7 +1882,7 @@ function openCaseOddsModal(caseId) {
     h.innerText = `${cs.icon} ${cs.name}`;
     const sub = document.createElement('p');
     sub.style.cssText = 'font-size:12px; margin:6px 0 8px;';
-    sub.innerText = `Коллекция #${cs.range[0]}–#${cs.range[1]} • Реальные номера из тиража`;
+    sub.innerText = `Коллекция ${cs.rangeLabel || ('#' + cs.range[0] + '–#' + cs.range[1])} • Реальные номера из тиража`;
 
     const tbl = document.createElement('div');
     tbl.className = 'odds-table';
@@ -1912,9 +1936,10 @@ function confirmCaseOpen(caseId, curr, count = 1) {
     h.innerText = count === 5 ? `${cs.icon} Открыть ×5 «${cs.name}» (-15%)` : `${cs.icon} Открыть «${cs.name}»`;
     const p = document.createElement('p');
     p.style.cssText = 'font-size:13px; margin:10px 0 18px;';
+    const rLbl = cs.rangeLabel || `#${cs.range[0]}–#${cs.range[1]}`;
     p.innerText = count === 5
-        ? `Вскрыть сразу 5 кейсов за ${priceStr} (скидка 15%)? Выпадут 5 карт коллекции #${cs.range[0]}–#${cs.range[1]} с реальными номерами и фонами.`
-        : `Вскрыть кейс за ${priceStr}? Выпадет случайная карта коллекции #${cs.range[0]}–#${cs.range[1]} с реальным номером и фоном.`;
+        ? `Вскрыть сразу 5 кейсов за ${priceStr} (скидка 15%)? Выпадут 5 карт коллекции ${rLbl} с реальными номерами и фонами.`
+        : `Вскрыть кейс за ${priceStr}? Выпадет случайная карта коллекции ${rLbl} с реальным номером и фоном.`;
     const row = document.createElement('div');
     row.className = 'btn-row';
     const bCancel = document.createElement('button');
@@ -2530,9 +2555,10 @@ async function openPublicProfile(targetId) {
         topCards.slice(0, 6).forEach((it, idx) => {
             const meta = getCardMeta(it.cardId);
             if (!meta) return;
+            const bgInfo = resolveItemBg(it, meta);
             const orb = document.createElement('div');
             orb.className = 'orbit-item orbit-pos-' + idx;
-            orb.style.setProperty('--orb-glow', RARITY_GLOW[meta.rarity] || RARITY_GLOW["Редкая"]);
+            orb.style.setProperty('--orb-glow', `radial-gradient(circle, ${bgInfo.glow} 0%, transparent 70%)`);
             const img = document.createElement('img');
             attachSmartImg(img, null, meta.img);
             orb.appendChild(img);
@@ -2643,7 +2669,7 @@ function resolveItemBg(item, cardMeta) {
         rawChance = item.bg.chance !== undefined ? item.bg.chance : item.bg.c;
     }
     const known = rawName ? KNOWN_BG_STYLES[rawName] : null;
-    if (!rawGrad && known) rawGrad = known.g;
+    if (known) rawGrad = known.g;
     if (!rawGrad && rawName && meta && BACKGROUNDS[meta.rarity]) {
         const found = BACKGROUNDS[meta.rarity].find(b => b.n === rawName);
         if (found) { rawGrad = found.g; if (rawChance === undefined) rawChance = found.c; }
@@ -2759,11 +2785,14 @@ if (!item) return;
 const c = getCardMeta(item.cardId);
 if (!c) return;
 const isSec = !!(item.isSecret || c.isSecret);
+const bgInfo = resolveItemBg(item, c);
+item.bg = bgInfo;
 const box = document.getElementById('modal-content');
 box.innerHTML = '';
 const art = document.createElement('div');
 art.className = 'unbox-art' + (isSec ? ' secret-card-glow' : '');
-art.style.cssText = "background:" + item.bg.g + "; animation:none; width:165px; height:165px;";
+art.style.cssText = "background:" + bgInfo.g + "; animation:none; width:165px; height:165px;";
+if (!isSec && bgInfo.glow) art.style.boxShadow = "0 10px 28px " + bgInfo.glow + ", inset 0 1px 0 rgba(255,255,255,0.35)";
 const img = document.createElement('img');
 attachSmartImg(img, null, c.img);
 art.appendChild(img);
@@ -2772,9 +2801,15 @@ title.innerText = c.name + " (" + serialText(item.num, c.supply, isSec) + ")";
 const info = document.createElement('p');
 info.style.cssText = "font-size:12px; color:#98989D; margin:8px 0 12px;";
 info.innerText = isSec
-  ? "Фон: " + item.bg.n + " (0.003%) • +1000 очков в рейтинге • Выкуп Банком: 2500 ⚡"
-  : "Фон: " + item.bg.n + " (" + item.bg.c + "%) • Floor: " + c.stars + " ⭐";
+  ? "Фон: " + bgInfo.n + " (0.003%) • +1000 очков в рейтинге • Выкуп Банком: 2500 ⚡"
+  : "Фон: " + bgInfo.n + " (" + bgInfo.c + "%) • Floor: " + c.stars + " ⭐";
 box.append(art, title, info);
+if (c.desc) {
+  const descEl = document.createElement('p');
+  descEl.style.cssText = "font-size:12px; line-height:1.4; color:#cbd5e1; margin:0 0 12px;";
+  descEl.innerText = c.desc;
+  box.appendChild(descEl);
+}
 if (isSec) {
 const bBank = document.createElement('button');
 bBank.className = 'btn btn-stars';
@@ -2999,9 +3034,10 @@ function renderTelegramProfile() {
         top6.forEach((it, idx) => {
             const meta = getCardMeta(it.cardId);
             if (!meta) return;
+            const bgInfo = resolveItemBg(it, meta);
             const orb = document.createElement('div');
             orb.className = 'orbit-item orbit-pos-' + idx;
-            orb.style.setProperty('--orb-glow', RARITY_GLOW[meta.rarity] || RARITY_GLOW["Редкая"]);
+            orb.style.setProperty('--orb-glow', `radial-gradient(circle, ${bgInfo.glow} 0%, transparent 70%)`);
             const img = document.createElement('img');
             img.loading = 'lazy';
             attachSmartImg(img, null, meta.img);
@@ -3381,10 +3417,8 @@ function triggerEpicUnbox(card, bgObj, num, titleText = "✨ НОВАЯ КАРТ
     const flash = document.getElementById('unbox-flash');
 
     const isSec = !!(card && card.isSecret);
-    const flashColor = isSec ? '#fbbf24' :
-                       card.rarity === 'Мифическая' ? '#ff3b5c' :
-                       card.rarity === 'Легендарная' ? '#ffd700' :
-                       card.rarity === 'Эпическая' ? '#b5179e' : '#4cc9f0';
+    const bgInfo = resolveItemBg({ cardId: card ? card.id : 0, isSecret: isSec, bg: bgObj }, card);
+    const flashColor = bgInfo.glow || '#06b6d4';
 
     overlay.style.setProperty('--flash-color', flashColor);
     flash.style.setProperty('--flash-color', flashColor);
@@ -3401,10 +3435,8 @@ function triggerEpicUnbox(card, bgObj, num, titleText = "✨ НОВАЯ КАРТ
     document.getElementById('unbox-name').innerText = isSec
         ? `${card.name} (АРТЕФАКТ #${num})`
         : `${card.name} (#${String(num).padStart(3, '0')})`;
-    const bgLabel = bgObj ? (bgObj.name || bgObj.n || (typeof bgObj === 'string' ? bgObj : 'Базовый')) : 'Базовый';
-    const bgStyle = bgObj ? (bgObj.bg || bgObj.g) : null;
-    document.getElementById('unbox-meta').innerText = `${card.rarity} • Фон: ${bgLabel}`;
-    if (bgStyle) stage.style.background = bgStyle;
+    document.getElementById('unbox-meta').innerText = `${card.rarity} • Фон: ${bgInfo.n}`;
+    stage.style.background = bgInfo.g;
     stage.classList.toggle('secret-card-glow', isSec);
 
     overlay.classList.remove('hidden');
@@ -3797,7 +3829,7 @@ window.addEventListener('load', () => { updateNavGlassPill(); updateSegGlassPill
 
 </script>
 
-<div class="app-ver">ШГШ Маркет • v108</div>
+<div class="app-ver">ШГШ Маркет • v109</div>
 
 <div id="my-rank-bar" class="my-rank-bar hidden">Считаем твоё место…</div>
 
